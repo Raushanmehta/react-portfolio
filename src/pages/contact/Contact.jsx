@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { motion } from "motion/react";
 import { sendMessage } from "@/api/contact.api";
+import { useSEO } from "@/hooks/useSEO";
 import { Textarea } from "@/components/ui/textarea";
 
 
@@ -27,6 +28,13 @@ const item = {
 };
 
 const Contact = () => {
+  useSEO({
+    title: "Contact | Raushan Mehta — Hire Full Stack Engineer",
+    description:
+      "Get in touch with Raushan Mehta for Full Stack Engineer, Software Engineer, React.js, Node.js, or Java Spring Boot opportunities and collaborations.",
+    path: "/contact",
+  });
+
   const [formData, setFormData] = useState({
     senderName: "",
     subject: "",

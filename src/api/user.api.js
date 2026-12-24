@@ -1,5 +1,10 @@
-import api from "./axios";
+import { cachedGet } from "./cache";
 
-export const getMyProfile = () => {
-  return api.get("/user/me/portfolio");
+export const PROFILE_ENDPOINT = "/user/me/portfolio";
+
+export const getMyProfile = (options) => {
+  return cachedGet(PROFILE_ENDPOINT, {
+    ttl: 10 * 60 * 1000,
+    ...options,
+  });
 };

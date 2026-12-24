@@ -4,10 +4,15 @@
 <head>
   <meta charset="UTF-8" />
 
+  <!-- Preconnect to API for faster first request -->
+  <link rel="preconnect" href="https://portfolio-api-7m6m.onrender.com" crossorigin />
+  <link rel="dns-prefetch" href="https://portfolio-api-7m6m.onrender.com" />
+
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/favicon-icon.svg" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F172A" />
 
   <!-- Google AdSense -->
   <meta name="google-adsense-account" content="ca-pub-2866166584828469" />
@@ -29,43 +34,7 @@
 
   <meta
     name="keywords"
-    content="
-      Raushan Mehta, 
-      raushan,rau,roushan,roushanmehta,rous,
-      Raushanmehta,
-      Raushan Mehta Developer,
-      Raushan Mehta Full Stack Engineer,
-      Raushan Mehta Software Engineer,
-      Full Stack Engineer,
-      Full Stack Developer,
-      Software Engineer,
-      Full Stack Web Developer,
-      React Developer,
-      React.js Developer,
-      Next.js Developer,
-      Java Developer,
-      Java Full Stack Developer,
-      Spring Boot Developer,
-      Node.js Developer,
-      Express.js Developer,
-      Java Software Engineer,
-      Frontend Developer,
-      Backend Developer,
-      Web Developer,
-      React Engineer,
-      Java Engineer,
-      REST API Developer,
-      REST API Development,
-      MySQL Developer,
-      MongoDB Developer,
-      TypeScript Developer,
-      JavaScript Developer,
-      Tailwind CSS Developer,
-      Software Developer Portfolio,
-      Full Stack Developer Portfolio,
-      Raushan Mehta Portfolio,
-      raushanmehta.in
-    "
+    content="Raushan Mehta, Raushan Mehta Portfolio, Full Stack Engineer, Software Engineer, React Developer, Next.js Developer, Node.js Developer, Express.js Developer, Java Developer, Spring Boot Developer, MERN Stack Developer, REST API Developer, MongoDB, MySQL, PostgreSQL, Tailwind CSS, Web Developer India, raushanmehta.in"
   />
 
   <meta name="author" content="Raushan Mehta" />
@@ -122,39 +91,51 @@
     content="https://raushanmehta.in/favicon-icon.svg"
   />
 
-  <!-- Structured Data / Person -->
+  <!-- Structured Data / Person & WebSite -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Raushan Mehta",
-      "url": "https://raushanmehta.in/",
-      "jobTitle": "Full Stack Engineer",
-      "description": "Full Stack Engineer and Software Engineer specializing in React.js, Next.js, Java, Spring Boot, Node.js, Express.js, REST APIs, MySQL and MongoDB.",
-      "knowsAbout": [
-        "Full Stack Development",
-        "Software Engineering",
-        "React.js",
-        "Next.js",
-        "JavaScript",
-        "TypeScript",
-        "Java",
-        "Spring Boot",
-        "Spring MVC",
-        "Node.js",
-        "Express.js",
-        "REST APIs",
-        "MySQL",
-        "MongoDB",
-        "Tailwind CSS",
-        "Git",
-        "GitHub",
-        "System Design",
-        "MVC Architecture",
-        "Microservices"
-      ],
-      "sameAs": [
-        "https://github.com/Raushanmehta"
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://raushanmehta.in/#person",
+          "name": "Raushan Mehta",
+          "url": "https://raushanmehta.in/",
+          "jobTitle": "Full Stack Engineer",
+          "description": "Full Stack Engineer and Software Engineer specializing in React.js, Next.js, Java, Spring Boot, Node.js, Express.js, REST APIs, MySQL and MongoDB.",
+          "knowsAbout": [
+            "Full Stack Development",
+            "Software Engineering",
+            "React.js",
+            "Next.js",
+            "JavaScript",
+            "TypeScript",
+            "Java",
+            "Spring Boot",
+            "Node.js",
+            "Express.js",
+            "REST APIs",
+            "MySQL",
+            "MongoDB",
+            "Tailwind CSS",
+            "System Design",
+            "Microservices"
+          ],
+          "sameAs": [
+            "https://github.com/Raushanmehta"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://raushanmehta.in/#website",
+          "url": "https://raushanmehta.in/",
+          "name": "Raushan Mehta Portfolio",
+          "description": "Official portfolio, projects, and technical articles by Raushan Mehta.",
+          "publisher": {
+            "@id": "https://raushanmehta.in/#person"
+          },
+          "inLanguage": "en-IN"
+        }
       ]
     }
   </script>

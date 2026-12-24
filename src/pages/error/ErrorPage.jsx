@@ -1,8 +1,15 @@
 import { motion } from "motion/react";
 import { useNavigate } from "react-router-dom";
+import { useSEO } from "@/hooks/useSEO";
 
 const ErrorPage = () => {
   const navigate = useNavigate();
+  useSEO({
+    title: "404 Page Not Found | Raushan Mehta",
+    description: "The page you are looking for could not be found.",
+    path: "/404",
+    robots: "noindex, nofollow",
+  });
 
   return (
     <div className="relative flex items-center justify-center h-screen overflow-hidden">
@@ -37,7 +44,7 @@ const ErrorPage = () => {
         </motion.h1>
 
         <p className="text-2xl mt-4 font-light">
-          Oops! The page you're looking for doesn't exist.
+          Oops! The page you&apos;re looking for doesn&apos;t exist.
         </p>
 
         <motion.button

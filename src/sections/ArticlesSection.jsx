@@ -2,15 +2,19 @@ import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import ArticlesSectionCard from "./ArticlesSectionCard";
-import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getAllArticles } from "@/api/article.api";
+import { getAllArticles, ARTICLES_ENDPOINT } from "@/api/article.api";
+import { useCachedQuery } from "@/hooks/useCachedQuery";
 import Loader from "@/components/loader/Loader";
 
 const ArticlesSection = () => {
   const navigate = useNavigate();
-  const [allArticles, setAllArticles] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { data: allArticles, loading } = useCachedQuery({
+    endpoint: ARTICLES_ENDPOINT,
+    fetcher: getAllArticles,
+    select: (res) => res?.data?.articles || [],
+    fallback: [],
+  });
 
   const settings = {
     dots: true,
@@ -29,7 +33,7 @@ const ArticlesSection = () => {
       {
         breakpoint: 640,
         settings: {
-          slidesToShow: 1,  
+          slidesToShow: 1,
           slidesToScroll: 1,
           arrows: false,
           dots: true,
@@ -37,21 +41,6 @@ const ArticlesSection = () => {
       },
     ],
   };
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const res = await getAllArticles();
-        setAllArticles(res?.data?.articles || []); 
-      } catch (err) {
-        console.error("Error fetching articles:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
 
   if (loading) {
     return (

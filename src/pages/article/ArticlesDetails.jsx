@@ -3,6 +3,7 @@ import { Calendar} from "lucide-react"
 import { motion } from "motion/react"
 import PropTypes from "prop-types"
 import Loader from "@/components/loader/Loader"
+import { sanitizeHtml } from "@/lib/sanitize"
 
 const fadeUp = {
   initial: { opacity: 0, y: 40 },
@@ -30,7 +31,7 @@ const ArticlesDetails = ({ article, related, loading }) => {
   return (
     <div className="w-full lg:w-2/3 space-y-6 text-left">
       <div>
-        <h2 className="text-2xl md:text-3xl font-bold mb-3">{article.title}</h2>
+        <h1 className="text-2xl md:text-3xl font-bold mb-3">{article.title}</h1>
         <div className="flex flex-wrap items-center gap-6 text-sm text-gray-500">
           <div className="flex items-center gap-2">
             <Calendar className="text-primary" />
@@ -69,7 +70,7 @@ const ArticlesDetails = ({ article, related, loading }) => {
 
       <Card className="bg-slate-50 border-none shadow-none">
         <CardContent className="space-y-4 py-6">
-          <p className="text-lg md:text-xl text-gray-800 italic leading-relaxed">"{article.excerpt}"</p>
+          <p className="text-lg md:text-xl text-gray-800 italic leading-relaxed">&ldquo;{article.excerpt}&rdquo;</p>
 
           {article.tags && article.tags.length > 0 && (
             <div className="text-sm text-gray-500 font-medium">
@@ -84,7 +85,7 @@ const ArticlesDetails = ({ article, related, loading }) => {
           <CardContent className="py-6 px-0">
             <div
               className="prose prose-lg max-w-none text-gray-800 leading-8"
-              dangerouslySetInnerHTML={{ __html: article.content }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(article.content) }}
             />
           </CardContent>
         </Card>

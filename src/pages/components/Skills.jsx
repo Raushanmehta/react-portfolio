@@ -1,21 +1,14 @@
-import { useEffect, useState } from "react";
-import api from "@/api/axios"; // Use central API
+import { getAllSkills, SKILLS_ENDPOINT } from "@/api/skill.api";
+import { useCachedQuery } from "@/hooks/useCachedQuery";
 import { motion } from "motion/react";
 
 const Skills = () => {
-  const [skills, setSkills] = useState([]);
-
-  useEffect(() => {
-    const getMySkills = async () => {
-      try {
-        const { data } = await api.get("/skill/getall");
-        setSkills(data.skills);
-      } catch (error) {
-        console.error("Error fetching Skills:", error);
-      }
-    };
-    getMySkills();
-  }, []);
+  const { data: skills } = useCachedQuery({
+    endpoint: SKILLS_ENDPOINT,
+    fetcher: getAllSkills,
+    select: (res) => res?.data?.skills || [],
+    fallback: [],
+  });
 
   return (
     <div className="w-full py-10">

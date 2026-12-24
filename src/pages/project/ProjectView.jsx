@@ -1,43 +1,58 @@
-import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
-import { motion } from "framer-motion"; // or "motion/react" depending on your setup
-import { getProject } from "@/api/project.api";
+import { useEffect } from "react";
+import { useParams } from "react-router-dom";
+import { motion } from "framer-motion";
+import PropTypes from "prop-types";
+import { getProject, getProjectEndpoint } from "@/api/project.api";
+import { useCachedQuery } from "@/hooks/useCachedQuery";
+import { useSEO, SITE_URL } from "@/hooks/useSEO";
 import { toast } from "sonner";
 import Loader from "@/components/loader/Loader";
+import { safeUrl } from "@/lib/sanitize";
 import { GithubIcon, ProjectorIcon, Calendar, Laptop } from "lucide-react";
 
 const ProjectView = () => {
   const { id } = useParams();
 
-  const [project, setProject] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { data: project, loading, error } = useCachedQuery({
+    endpoint: id ? getProjectEndpoint(id) : null,
+    fetcher: () => getProject(id),
+    select: (res) => res?.data?.project || null,
+    enabled: Boolean(id),
+  });
 
   useEffect(() => {
-    let isMounted = true;
+    if (error) {
+      toast.error(error?.response?.data?.message || "Failed to fetch project");
+    }
+  }, [error]);
 
-    const fetchProject = async () => {
-      try {
-        const res = await getProject(id);
-
-        if (!isMounted) return;
-
-        setProject(res?.data?.project);
-      } catch (error) {
-        console.error(error);
-        toast.error(
-          error?.response?.data?.message || "Failed to fetch project"
-        );
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    };
-
-    if (id) fetchProject();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [id]);
+  useSEO({
+    title: project?.title
+      ? `${project.title} | Project by Raushan Mehta`
+      : "Project Details | Raushan Mehta",
+    description: project?.description
+      ? project.description.slice(0, 160)
+      : "Detailed case study of a software engineering project built by Raushan Mehta.",
+    path: id ? `/project/${id}` : "/project",
+    image: project?.projectBanner?.url,
+    jsonLd: project
+      ? {
+          "@context": "https://schema.org",
+          "@type": "SoftwareSourceCode",
+          name: project.title,
+          description: project.description,
+          url: `${SITE_URL}/project/${id}`,
+          codeRepository: project.gitRepoLink || undefined,
+          programmingLanguage: project.technologies || project.stack,
+          author: {
+            "@type": "Person",
+            name: "Raushan Mehta",
+            url: `${SITE_URL}/`,
+          },
+          image: project.projectBanner?.url || undefined,
+        }
+      : null,
+  });
 
   if (loading) {
     return (
@@ -112,7 +127,7 @@ const ProjectView = () => {
               {projectLink && (
                   <span className="flex items-center gap-2">
                     <strong>Website:</strong>{" "}
-                    <a href={projectLink} target="_blank" rel="noreferrer" className="text-blue-500 hover:underline">
+                    <a href={safeUrl(projectLink)} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
                       Live Link
                     </a>
                   </span>
@@ -123,7 +138,7 @@ const ProjectView = () => {
           <div className="flex flex-col gap-4">
              {gitRepoLink && (
               <a 
-                href={gitRepoLink}
+                href={safeUrl(gitRepoLink)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center px-6 py-2 gap-3 rounded-full border border-gray-300 font-medium cursor-pointer transition-all duration-300 hover:bg-gradient-to-r from-[#b820e6] to-[#da7d20] hover:text-white hover:border-transparent"
@@ -133,7 +148,7 @@ const ProjectView = () => {
             )}
             {projectLink && (
               <a
-                href={projectLink}
+                href={safeUrl(projectLink)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center px-6 py-2 gap-3 rounded-full border border-gray-300 font-medium cursor-pointer transition-all duration-300 hover:bg-gradient-to-r from-[#b820e6] to-[#da7d20] hover:text-white hover:border-transparent"
@@ -193,6 +208,11 @@ const ContentBlock = ({ title, text }) => {
       </div>
     </motion.div>
   );
+};
+
+ContentBlock.propTypes = {
+  title: PropTypes.string.isRequired,
+  text: PropTypes.string.isRequired,
 };
 
 export default ProjectView;

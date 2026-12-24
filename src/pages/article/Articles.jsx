@@ -1,70 +1,88 @@
-import { useEffect, useState } from "react"
-import { useParams, useNavigate } from "react-router-dom"
-import { motion } from "motion/react"
-import axios from "axios"
-import ArticlesDetails from "./ArticlesDetails"
-import ArticleRecent from "./ArticleRecent"
-import Loader from "@/components/loader/Loader"
-import { getAllArticles, getArticleBySlug } from "@/api/article.api"
-
+import { useParams, useNavigate } from "react-router-dom";
+import { motion } from "motion/react";
+import ArticlesDetails from "./ArticlesDetails";
+import ArticleRecent from "./ArticleRecent";
+import Loader from "@/components/loader/Loader";
+import {
+  getAllArticles,
+  getArticleBySlug,
+  ARTICLES_ENDPOINT,
+  getArticleEndpoint,
+} from "@/api/article.api";
+import { useCachedQuery } from "@/hooks/useCachedQuery";
+import { useSEO, SITE_URL } from "@/hooks/useSEO";
 
 const item = {
   initial: { opacity: 0, y: 40 },
   whileInView: { opacity: 1, y: 0 },
   transition: { duration: 0.7, easing: "ease-out" },
-}
+};
 
 const Articles = () => {
-  const { slug } = useParams()
-  const navigate = useNavigate()
+  const { slug } = useParams();
+  const navigate = useNavigate();
 
-  const [currentArticle, setCurrentArticle] = useState(null)
-  const [allArticles, setAllArticles] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const { data: allArticles } = useCachedQuery({
+    endpoint: ARTICLES_ENDPOINT,
+    fetcher: getAllArticles,
+    select: (res) => res?.data?.articles || [],
+    fallback: [],
+  });
 
- useEffect(() => {
-    const fetchAll = async () => {
-      try {
-        const res = await getAllArticles();
-        setAllArticles(res.data.articles);
-      } catch (err) {
-        console.error(err);
-      }
-    };
+  const { data: currentArticle, loading, error } = useCachedQuery({
+    endpoint: slug ? getArticleEndpoint(slug) : null,
+    fetcher: () => getArticleBySlug(slug),
+    select: (res) => res?.data?.article || null,
+    enabled: Boolean(slug),
+  });
 
-    fetchAll();
-  }, []);
-
-
-
-  useEffect(() => {
-    const fetchArticle = async () => {
-      try {
-        setLoading(true);
-        const res = await getArticleBySlug(slug);
-        setCurrentArticle(res.data.article);
-      } catch (err) {
-        console.error(err);
-        setError("Article not found");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (slug) fetchArticle();
-  }, [slug]);
-
+  useSEO({
+    title: currentArticle
+      ? `${currentArticle.metaTitle || currentArticle.title} | Raushan Mehta`
+      : "Article | Raushan Mehta",
+    description:
+      currentArticle?.metaDescription ||
+      currentArticle?.excerpt ||
+      "Read technical engineering articles and tutorials by Raushan Mehta.",
+    path: slug ? `/article/${slug}` : "/",
+    type: "article",
+    image: currentArticle?.featuredImages?.[0]?.url,
+    jsonLd: currentArticle
+      ? {
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: currentArticle.title,
+          description: currentArticle.metaDescription || currentArticle.excerpt,
+          image: currentArticle.featuredImages?.[0]?.url || undefined,
+          datePublished: currentArticle.createdAt,
+          dateModified: currentArticle.updatedAt || currentArticle.createdAt,
+          author: {
+            "@type": "Person",
+            name: currentArticle.author || "Raushan Mehta",
+            url: `${SITE_URL}/`,
+          },
+          publisher: {
+            "@type": "Person",
+            name: "Raushan Mehta",
+            url: `${SITE_URL}/`,
+          },
+          mainEntityOfPage: `${SITE_URL}/article/${slug}`,
+          keywords: Array.isArray(currentArticle.tags)
+            ? currentArticle.tags.join(", ")
+            : undefined,
+        }
+      : null,
+  });
 
   const related = currentArticle
     ? allArticles.filter(
         (a) => a.category === currentArticle.category && a._id !== currentArticle._id
       )
-    : []
+    : [];
 
   const handleSelectArticle = (article) => {
-    navigate(`/article/${article.slug}`)
-  }
+    navigate(`/article/${article.slug}`);
+  };
 
   if (allArticles.length === 0 && loading) {
     return (
@@ -77,7 +95,7 @@ const Articles = () => {
   if (error && !currentArticle) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-         <p className="text-xl font-medium text-red-500">{error}</p>
+        <p className="text-xl font-medium text-red-500">Article not found</p>
       </div>
     );
   }

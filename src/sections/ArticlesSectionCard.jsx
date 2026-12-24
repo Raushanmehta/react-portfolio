@@ -12,6 +12,8 @@ const ArticlesSectionCard = ({ article, onClick }) => {
         <img
           src={article.featuredImages[0].url}
           alt={article.title}
+          loading="lazy"
+          decoding="async"
           className="absolute inset-0 w-full h-full object-cover
            transition-transform duration-500 "
         />

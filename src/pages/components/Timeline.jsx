@@ -1,24 +1,18 @@
-import { BookType, Briefcase, GraduationCap } from "lucide-react";
-import { useEffect, useState } from "react";
-import api from "@/api/axios"; // Use central API
+import { Briefcase, GraduationCap } from "lucide-react";
+import { useState } from "react";
+import { getAllTimelines, TIMELINES_ENDPOINT } from "@/api/timeline.api";
+import { useCachedQuery } from "@/hooks/useCachedQuery";
 import Skills from "./Skills";
 import { motion } from "motion/react";
 
 const Timeline = () => {
-  const [timeline, setTimeline] = useState([]);
   const [activeTab, setActiveTab] = useState("experience");
-
-  useEffect(() => {
-    const getMyTimeLine = async () => {
-      try {
-        const { data } = await api.get("/timeline/getall");
-        setTimeline(data.timelines || []);
-      } catch (error) {
-        console.error("Error fetching timeline:", error);
-      }
-    };
-    getMyTimeLine();
-  }, []);
+  const { data: timeline } = useCachedQuery({
+    endpoint: TIMELINES_ENDPOINT,
+    fetcher: getAllTimelines,
+    select: (res) => res?.data?.timelines || [],
+    fallback: [],
+  });
 
   const filteredTimeline = timeline.filter(
     (item) => item.type.toLowerCase() === activeTab

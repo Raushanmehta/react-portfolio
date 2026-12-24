@@ -1,5 +1,10 @@
-import api from "./axios";
+import { cachedGet } from "./cache";
 
-export const getAllTimelines = () => {
-    return api.get("/timeline/getall");
+export const TIMELINES_ENDPOINT = "/timeline/getall";
+
+export const getAllTimelines = (options) => {
+  return cachedGet(TIMELINES_ENDPOINT, {
+    ttl: 15 * 60 * 1000,
+    ...options,
+  });
 };

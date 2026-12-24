@@ -1,42 +1,16 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getAllProjects } from "@/api/project.api";
+import { getAllProjects, PROJECTS_ENDPOINT } from "@/api/project.api";
+import { useCachedQuery } from "@/hooks/useCachedQuery";
 import Loader from "@/components/loader/Loader";
 
 const ProjectSection = () => {
-  const [projects, setProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { data: projects, loading, error } = useCachedQuery({
+    endpoint: PROJECTS_ENDPOINT,
+    fetcher: getAllProjects,
+    select: (res) => [...(res?.data?.projects ?? [])].reverse(),
+    fallback: [],
+  });
 
-  useEffect(() => {
-    let isMounted = true;
-
-    const fetchProjects = async () => {
-      try {
-        const res = await getAllProjects();
-
-        if (!isMounted) return;
-
-        const reversedProjects = [...(res?.data?.projects ?? [])].reverse();
-        setProjects(reversedProjects);
-      } catch (err) {
-        console.error("Project fetch error:", err);
-
-        if (!isMounted) return;
-        setError("Failed to load projects.");
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    };
-
-    fetchProjects();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  // ✅ Loading UI
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
@@ -45,11 +19,10 @@ const ProjectSection = () => {
     );
   }
 
-  // ✅ Error UI
   if (error) {
     return (
       <p className="text-center py-20 text-red-500">
-        {error}
+        Failed to load projects.
       </p>
     );
   }
@@ -70,7 +43,7 @@ const ProjectSection = () => {
       </h2>
 
       <p className="text-center max-w-2xl mx-auto mt-5 mb-12 font-Ove">
-        Welcome to my work section! Here are a few of the projects I've worked on.
+        Welcome to my work section! Here are a few of the projects I&apos;ve worked on.
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 my-10 gap-6 dark:text-black">

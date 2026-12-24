@@ -1,8 +1,9 @@
-import { getAllSkills } from "@/api/skill.api";
-import { getAllTimelines } from "@/api/timeline.api";
+import { getAllSkills, SKILLS_ENDPOINT } from "@/api/skill.api";
+import { getAllTimelines, TIMELINES_ENDPOINT } from "@/api/timeline.api";
+import { useCachedQuery } from "@/hooks/useCachedQuery";
 import Loader from "@/components/loader/Loader";
 import { motion } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 40 },
@@ -15,29 +16,19 @@ const fadeUp = {
 
 const TimelineSection = () => {
   const [activeTab, setActiveTab] = useState("experience");
-  const [loading, setLoading] = useState(true);
-  const [skills, setSkills] = useState([]);
-  const [timeline, setTimeline] = useState([]);
-
-  useEffect(() => {
-    const fetchAllData = async () => {
-      try {
-        const [skillsRes, timelineRes] = await Promise.all([
-          getAllSkills(),
-          getAllTimelines(),
-        ]);
-
-        setSkills(skillsRes?.data?.skills || []);
-        setTimeline(timelineRes?.data?.timelines || []);
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchAllData();
-  }, []);
+  const { data: skills, loading: skillsLoading } = useCachedQuery({
+    endpoint: SKILLS_ENDPOINT,
+    fetcher: getAllSkills,
+    select: (res) => res?.data?.skills || [],
+    fallback: [],
+  });
+  const { data: timeline, loading: timelineLoading } = useCachedQuery({
+    endpoint: TIMELINES_ENDPOINT,
+    fetcher: getAllTimelines,
+    select: (res) => res?.data?.timelines || [],
+    fallback: [],
+  });
+  const loading = skillsLoading || timelineLoading;
 
   const filteredTimeline = useMemo(() => {
     return (timeline || [])
@@ -144,6 +135,8 @@ const TimelineSection = () => {
                 <img
                   src={skill?.svg?.url}
                   alt={skill.title}
+                  loading="lazy"
+                  decoding="async"
                   className="h-12 w-12 mx-auto object-contain rounded-full cursor-pointer hover:-translate-y-2 duration-500"
                 />
                 <p className="mt-2 font-medium text-sm font-Ove">{skill.title}</p>

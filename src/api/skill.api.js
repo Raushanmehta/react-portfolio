@@ -1,5 +1,10 @@
-import api from "./axios";
+import { cachedGet } from "./cache";
 
-export const getAllSkills = () => {
-    return api.get("/skill/getall");
-}
+export const SKILLS_ENDPOINT = "/skill/getall";
+
+export const getAllSkills = (options) => {
+  return cachedGet(SKILLS_ENDPOINT, {
+    ttl: 15 * 60 * 1000,
+    ...options,
+  });
+};

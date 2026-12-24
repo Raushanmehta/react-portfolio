@@ -21,6 +21,8 @@ const ProjectCard = ({ project }) => {
             "https://via.placeholder.com/400x400"
           }
           alt={project.title}
+          loading="lazy"
+          decoding="async"
           className="w-full h-48 object-cover"
           whileHover={{ scale: 1.08 }}
           transition={{ duration: 0.4 }}
@@ -50,6 +52,7 @@ ProjectCard.propTypes = {
   project: PropTypes.shape({
     title: PropTypes.string,
     stack: PropTypes.string,
+    projectLink: PropTypes.string,
     technologies: PropTypes.string,
     projectBanner: PropTypes.shape({
       url: PropTypes.string,

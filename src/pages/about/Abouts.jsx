@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "motion/react";
 import Loader from "@/components/loader/Loader";
-import { getMyProfile } from "@/api/user.api";
-import { getAllApplications } from "@/api/application.api";
+import { getMyProfile, PROFILE_ENDPOINT } from "@/api/user.api";
+import { getAllApplications, APPLICATION_ENDPOINT } from "@/api/application.api";
+import { useCachedQuery } from "@/hooks/useCachedQuery";
+import { useSEO } from "@/hooks/useSEO";
 
 const data = [
   {
@@ -58,33 +60,31 @@ const card = {
 };
 
 const Abouts = () => {
-  const [user, setUser] = useState({});
-  const [application, setApplication] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  useSEO({
+    title: "About | Raushan Mehta — Full Stack Engineer",
+    description:
+      "Learn about Raushan Mehta's background, engineering skills, education, tools, and full stack software development experience.",
+    path: "/about",
+  });
+
   const [showFull, setShowFull] = useState(false);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
+  const { data: user, loading: userLoading, error: userError } = useCachedQuery({
+    endpoint: PROFILE_ENDPOINT,
+    fetcher: getMyProfile,
+    select: (res) => res?.data?.user || {},
+    fallback: {},
+  });
 
-        const [profileRes, appsRes] = await Promise.all([
-          getMyProfile(),
-          getAllApplications(),
-        ]);
+  const { data: application, loading: appsLoading, error: appsError } = useCachedQuery({
+    endpoint: APPLICATION_ENDPOINT,
+    fetcher: getAllApplications,
+    select: (res) => res?.data?.softwareApplications || [],
+    fallback: [],
+  });
 
-        setUser(profileRes.data.user);
-        setApplication(appsRes.data.softwareApplications || []);
-      } catch (err) {
-        setError("Failed to load data", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
+  const loading = userLoading || appsLoading;
+  const error = userError || appsError ? "Failed to load data" : null;
 
   if (loading) {
     return (
@@ -101,11 +101,6 @@ const Abouts = () => {
       </p>
     );
   }
-
-
-
-  if (loading) return <Loader />;
-  if (error) return <div>Error: {error}</div>;
 
   return (
     <motion.section

@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import ProjectCard from "./ProjectCard";
 import ProjectFilter from "./ProjectFilter";
 import { motion } from "motion/react";
-import { getAllProjects } from "@/api/project.api";
+import { getAllProjects, PROJECTS_ENDPOINT } from "@/api/project.api";
+import { useCachedQuery } from "@/hooks/useCachedQuery";
+import { useSEO } from "@/hooks/useSEO";
 import Loader from "@/components/loader/Loader";
 
 /* ---------------- Motion Variants ---------------- */
@@ -33,32 +35,23 @@ const itemVariants = {
 };
 
 const Project = () => {
-  const [projects, setProjects] = useState([]);
+  useSEO({
+    title: "Projects | Raushan Mehta — Full Stack Portfolio",
+    description:
+      "Explore full stack, React.js, Node.js, Java, Spring Boot, and MERN projects built by Raushan Mehta with live demos and source code.",
+    path: "/project",
+  });
+
   const [visibleProjects, setVisibleProjects] = useState(6);
   const [selectedStack, setSelectedStack] = useState("All");
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
 
-
-  useEffect(() => {
-    const fetchProjects = async () => {
-      try {
-        const response = await getAllProjects();
-
-        const reversedProjects = [
-          ...(response?.data?.projects || []),
-        ].reverse();
-
-        setProjects(reversedProjects);
-      } catch (error) {
-        console.error("Failed to fetch projects", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProjects();
-  }, []);
+  const { data: projects, loading } = useCachedQuery({
+    endpoint: PROJECTS_ENDPOINT,
+    fetcher: getAllProjects,
+    select: (res) => [...(res?.data?.projects || [])].reverse(),
+    fallback: [],
+  });
 
 
 

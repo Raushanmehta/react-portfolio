@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, HandHeart } from "lucide-react";
 import { motion } from "motion/react";
-import { getMyProfile } from "@/api/user.api";
+import { getMyProfile, PROFILE_ENDPOINT } from "@/api/user.api";
+import { useCachedQuery } from "@/hooks/useCachedQuery";
+import { safeUrl } from "@/lib/sanitize";
 
 const container = {
   hidden: { opacity: 0 },
@@ -30,17 +31,12 @@ const item = {
 };
 
 const HeroSection = () => {
-  const [user, setUser] = useState({});
-
-  useEffect(() => {
-    getMyProfile()
-      .then((res) => {
-        setUser(res.data.user);
-      })
-      .catch((err) => {
-        console.error(err);
-      });
-  }, []);
+  const { data: user } = useCachedQuery({
+    endpoint: PROFILE_ENDPOINT,
+    fetcher: getMyProfile,
+    select: (res) => res?.data?.user || {},
+    fallback: {},
+  });
 
   return (
     <motion.div
@@ -104,7 +100,7 @@ const HeroSection = () => {
             whileTap={{ scale: 0.97 }}
             transition={{ duration: 0.2 }}
           >
-            <Link to={user.resume.url} target="_blank">
+            <Link to={safeUrl(user.resume.url)} target="_blank" rel="noopener noreferrer">
               <Button className="rounded-full px-6 py-6 text-lg 
               bg-gradient-to-r from-[#b820e6] to-[#da7d20]">
                 Resume <ArrowUpRight />

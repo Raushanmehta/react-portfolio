@@ -1,9 +1,18 @@
-import api from "./axios";
+import { cachedGet } from "./cache";
 
-export const getAllArticles = () => {
-  return api.get("/articles/getall");
+export const ARTICLES_ENDPOINT = "/articles/getall";
+export const getArticleEndpoint = (slug) => `/articles/${slug}`;
+
+export const getAllArticles = (options) => {
+  return cachedGet(ARTICLES_ENDPOINT, {
+    ttl: 10 * 60 * 1000,
+    ...options,
+  });
 };
 
-export const getArticleBySlug = (slug) => {
-  return api.get(`/articles/${slug}`);
+export const getArticleBySlug = (slug, options) => {
+  return cachedGet(getArticleEndpoint(slug), {
+    ttl: 10 * 60 * 1000,
+    ...options,
+  });
 };
