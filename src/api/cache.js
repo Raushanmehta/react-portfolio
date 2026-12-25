@@ -1,8 +1,8 @@
 import api from "./axios";
 
 const STORAGE_PREFIX = "portfolio_cache_v1:";
-const DEFAULT_TTL = 10 * 60 * 1000; // 10 minutes fresh window
-const DEFAULT_MAX_AGE = 24 * 60 * 60 * 1000; // 24 hours stale-while-revalidate window
+const DEFAULT_TTL = 30 * 60 * 1000; // 30 minutes fresh window (zero refetch)
+const DEFAULT_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days stale-while-revalidate in browser cache
 
 // L1 in-memory cache for instant 0ms lookups during the session
 const memoryCache = new Map();
@@ -118,7 +118,7 @@ const readEntry = (key) => {
   };
 };
 
-const writeEntry = (key, data, ttl, maxAge) => {
+const writeEntry = (key, data, ttl, maxAge, persist = true) => {
   const entry = {
     data,
     timestamp: Date.now(),
@@ -126,7 +126,9 @@ const writeEntry = (key, data, ttl, maxAge) => {
     maxAge,
   };
   memoryCache.set(key, entry);
-  writeToStorage(key, entry);
+  if (persist) {
+    writeToStorage(key, entry);
+  }
   return entry;
 };
 
@@ -142,7 +144,7 @@ const notifySubscribers = (key, data) => {
   });
 };
 
-const fetchAndCache = (url, key, ttl, maxAge, axiosConfig) => {
+const fetchAndCache = (url, key, ttl, maxAge, persist, axiosConfig) => {
   if (inFlightRequests.has(key)) {
     return inFlightRequests.get(key);
   }
@@ -150,7 +152,7 @@ const fetchAndCache = (url, key, ttl, maxAge, axiosConfig) => {
   const request = api
     .get(url, axiosConfig)
     .then((response) => {
-      writeEntry(key, response.data, ttl, maxAge);
+      writeEntry(key, response.data, ttl, maxAge, persist);
       notifySubscribers(key, response.data);
       return response;
     })
@@ -203,6 +205,7 @@ export const cachedGet = (url, options = {}) => {
   const {
     ttl = DEFAULT_TTL,
     maxAge = DEFAULT_MAX_AGE,
+    persist = true,
     cacheKey,
     forceRefresh = false,
     ...axiosConfig
@@ -214,7 +217,7 @@ export const cachedGet = (url, options = {}) => {
   if (!forceRefresh && cached) {
     if (!cached.isFresh) {
       // Return stale data immediately and revalidate silently in the background
-      fetchAndCache(url, key, ttl, maxAge, axiosConfig).catch(() => {});
+      fetchAndCache(url, key, ttl, maxAge, persist, axiosConfig).catch(() => {});
     }
 
     return Promise.resolve({
@@ -224,7 +227,7 @@ export const cachedGet = (url, options = {}) => {
     });
   }
 
-  return fetchAndCache(url, key, ttl, maxAge, axiosConfig).catch((error) => {
+  return fetchAndCache(url, key, ttl, maxAge, persist, axiosConfig).catch((error) => {
     if (cached) {
       return {
         data: cached.entry.data,

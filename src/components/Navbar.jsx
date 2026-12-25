@@ -1,15 +1,31 @@
 import { useEffect, useState } from "react";
 import { Sun, Moon, Menu, X, ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { motion } from "motion/react";
+
+const NAV_ITEMS = [
+  { label: "Home", path: "/" },
+  { label: "About", path: "/about" },
+  { label: "Project", path: "/project" },
+  { label: "Contact", path: "/contact" },
+];
+
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [theme, setTheme] = useState("light");
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme") || "light";
     setTheme(savedTheme);
     document.documentElement.classList.toggle("dark", savedTheme === "dark");
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 50);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const toggleTheme = () => {
@@ -28,30 +44,43 @@ const Navbar = () => {
         <img src="./assets/header-bg-color.png" alt="" className="w-full" />
       </div>
 
-      <header className="fixed top-0 w-full z-50 ">
+      <header
+        className={`fixed top-0 w-full z-50 transition-all duration-300 ${isScrolled
+          ? "bg-white/70 backdrop-blur-lg shadow-sm border-b border-gray-200/50 dark:bg-[#0F172A]/70 dark:border-white/10"
+          : "bg-transparent border-b border-transparent"
+          }`}
+      >
         <motion.nav
           initial={{ y: -100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           viewport={{ once: true }}
-          transition={{ type: "spring", stiffness: 250, damping: 70, mass: 1 }} className="px-5 lg:px-8 xl:px-[8%] py-4 flex items-center justify-between">
+          transition={{ type: "spring", stiffness: 250, damping: 70, mass: 1 }} className="px-5 lg:px-8 xl:px-[8%] py-3 flex items-center justify-between">
 
           <Link to="/"
             className="text-3xl font-extrabold dark:text-white">
             Raushan<sup className="text-blue-500 font-medium">®</sup>
           </Link>
 
-          <ul className="hidden md:flex gap-8 px-12 py-4 rounded-full
-            bg-white/60 shadow-md font-Ove backdrop-blur-md
-            dark:bg-transparent dark:border dark:border-white/30 dark:text-white">
+          <ul
+            className={`hidden md:flex gap-8 px-12 py-4 rounded-full font-Ove transition-all duration-300 dark:text-white ${isScrolled
+              ? "bg-transparent shadow-none border border-transparent"
+              : "bg-white/60 shadow-md backdrop-blur-md dark:bg-transparent dark:border dark:border-white/30"
+              }`}
+          >
 
-            {["Home", "About", "Project", "Resources", "Contact"].map((item) => (
-              <li key={item}>
-                <Link
-                  to={`/${item === "Home" ? "" : item.toLowerCase()}`}
-                  className="hover:text-pink-500 dark:hover:text-pink-500 transition"
+            {NAV_ITEMS.map(({ label, path }) => (
+              <li key={label}>
+                <NavLink
+                  to={path}
+                  end={path === "/"}
+                  className={({ isActive }) =>
+                    `transition font-medium hover:text-pink-500 dark:hover:text-pink-500 ${
+                      isActive ? "text-pink-500 font-semibold" : ""
+                    }`
+                  }
                 >
-                  {item}
-                </Link>
+                  {label}
+                </NavLink>
               </li>
             ))}
           </ul>
@@ -108,15 +137,20 @@ const Navbar = () => {
         </button>
 
         <ul className="flex flex-col gap-6 px-10 py-24 text-lg font-medium dark:text-black">
-          {["Home", "About", "Project", "Contact"].map((item) => (
-            <li key={item}>
-              <Link
-                to={`/${item === "Home" ? "" : item.toLowerCase()}`}
+          {NAV_ITEMS.map(({ label, path }) => (
+            <li key={label}>
+              <NavLink
+                to={path}
+                end={path === "/"}
                 onClick={closeMenu}
-                className="hover:text-blue-500 transition"
+                className={({ isActive }) =>
+                  `transition hover:text-pink-500 ${
+                    isActive ? "text-pink-500 font-semibold" : ""
+                  }`
+                }
               >
-                {item}
-              </Link>
+                {label}
+              </NavLink>
             </li>
           ))}
         </ul>

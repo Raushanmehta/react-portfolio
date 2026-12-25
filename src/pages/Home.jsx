@@ -1,5 +1,6 @@
 import Hero from "../sections/HeroSection"
 import Service from "../sections/ServiceSection"
+import ProcessSection from "../sections/ProcessSection"
 import GetTouch from "@/components/GetTouch"
 import ProjectSection from "@/sections/ProjectSection"
 import CTASection from "@/sections/CTASection"
@@ -23,6 +24,7 @@ const Home = () => {
       <Hero />
       <TimelineSection />
       <Service />
+      <ProcessSection />
       <ProjectSection />
       <ArticlesSection />
       <CTASection />

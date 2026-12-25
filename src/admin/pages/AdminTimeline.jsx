@@ -15,6 +15,8 @@ import {
   adminGetTimelinesAPI,
   adminUpdateTimelineAPI,
 } from "../admin.api";
+import { getCachedData } from "@/api/cache";
+import { TIMELINES_ENDPOINT } from "@/api/timeline.api";
 import { AdminModal, ConfirmDeleteModal } from "../components/AdminModal";
 import AdminPageHeader from "../components/AdminPageHeader";
 import {
@@ -40,9 +42,10 @@ const EMPTY_FORM = {
 };
 
 const AdminTimeline = () => {
-  const [timelines, setTimelines] = useState([]);
+  const initialTimelines = getCachedData(TIMELINES_ENDPOINT)?.data?.timelines;
+  const [timelines, setTimelines] = useState(() => initialTimelines || []);
   const [activeTab, setActiveTab] = useState("all");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialTimelines);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);

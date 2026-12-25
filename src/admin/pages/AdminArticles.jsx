@@ -16,6 +16,8 @@ import {
   adminGetArticlesAPI,
   adminUpdateArticleAPI,
 } from "../admin.api";
+import { getCachedData } from "@/api/cache";
+import { ARTICLES_ENDPOINT } from "@/api/article.api";
 import { AdminModal, ConfirmDeleteModal } from "../components/AdminModal";
 import AdminPageHeader from "../components/AdminPageHeader";
 import {
@@ -40,8 +42,9 @@ const EMPTY_FORM = {
 };
 
 const AdminArticles = () => {
-  const [articles, setArticles] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialArticles = getCachedData(ARTICLES_ENDPOINT)?.data?.articles;
+  const [articles, setArticles] = useState(() => initialArticles || []);
+  const [loading, setLoading] = useState(!initialArticles);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 

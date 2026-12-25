@@ -7,6 +7,8 @@ import {
   adminGetSkillsAPI,
   adminUpdateSkillAPI,
 } from "../admin.api";
+import { getCachedData } from "@/api/cache";
+import { SKILLS_ENDPOINT } from "@/api/skill.api";
 import { AdminModal, ConfirmDeleteModal } from "../components/AdminModal";
 import AdminPageHeader from "../components/AdminPageHeader";
 import {
@@ -18,8 +20,9 @@ import {
 import Loader from "@/components/loader/Loader";
 
 const AdminSkills = () => {
-  const [skills, setSkills] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialSkills = getCachedData(SKILLS_ENDPOINT)?.data?.skills;
+  const [skills, setSkills] = useState(() => initialSkills || []);
+  const [loading, setLoading] = useState(!initialSkills);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);

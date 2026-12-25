@@ -1,5 +1,5 @@
 import api from "@/api/axios";
-import { invalidateCache } from "@/api/cache";
+import { cachedGet, invalidateCache } from "@/api/cache";
 import { PROFILE_ENDPOINT } from "@/api/user.api";
 import { PROJECTS_ENDPOINT, getProjectEndpoint } from "@/api/project.api";
 import { SKILLS_ENDPOINT } from "@/api/skill.api";
@@ -7,13 +7,20 @@ import { TIMELINES_ENDPOINT } from "@/api/timeline.api";
 import { ARTICLES_ENDPOINT, getArticleEndpoint } from "@/api/article.api";
 import { APPLICATION_ENDPOINT } from "@/api/application.api";
 
+export const MESSAGES_ENDPOINT = "/message/getall";
 const MULTIPART = { headers: { "Content-Type": "multipart/form-data" } };
 
 // ================= AUTH =================
 export const adminLoginAPI = (email, password) =>
   api.post("/user/login", { email, password });
 
-export const adminLogoutAPI = () => api.get("/user/logout");
+export const adminLogoutAPI = async () => {
+  try {
+    return await api.get("/user/logout");
+  } finally {
+    invalidateCache(MESSAGES_ENDPOINT);
+  }
+};
 
 export const adminGetMeAPI = () => api.get("/user/me");
 
@@ -30,7 +37,8 @@ export const adminUpdatePasswordAPI = (payload) =>
   api.put("/user/update/password", payload);
 
 // ================= PROJECTS =================
-export const adminGetProjectsAPI = () => api.get(PROJECTS_ENDPOINT);
+export const adminGetProjectsAPI = (options) =>
+  cachedGet(PROJECTS_ENDPOINT, options);
 
 export const adminAddProjectAPI = async (formData) => {
   const res = await api.post("/project/add", formData, MULTIPART);
@@ -53,7 +61,8 @@ export const adminDeleteProjectAPI = async (id) => {
 };
 
 // ================= SKILLS =================
-export const adminGetSkillsAPI = () => api.get(SKILLS_ENDPOINT);
+export const adminGetSkillsAPI = (options) =>
+  cachedGet(SKILLS_ENDPOINT, options);
 
 export const adminAddSkillAPI = async (formData) => {
   const res = await api.post("/skill/add", formData, MULTIPART);
@@ -74,7 +83,8 @@ export const adminDeleteSkillAPI = async (id) => {
 };
 
 // ================= TIMELINES =================
-export const adminGetTimelinesAPI = () => api.get(TIMELINES_ENDPOINT);
+export const adminGetTimelinesAPI = (options) =>
+  cachedGet(TIMELINES_ENDPOINT, options);
 
 export const adminAddTimelineAPI = async (payload) => {
   const res = await api.post("/timeline/add", payload);
@@ -95,10 +105,11 @@ export const adminDeleteTimelineAPI = async (id) => {
 };
 
 // ================= ARTICLES =================
-export const adminGetArticlesAPI = () => api.get(ARTICLES_ENDPOINT);
+export const adminGetArticlesAPI = (options) =>
+  cachedGet(ARTICLES_ENDPOINT, options);
 
-export const adminGetArticleBySlugAPI = (slug) =>
-  api.get(getArticleEndpoint(slug));
+export const adminGetArticleBySlugAPI = (slug, options) =>
+  cachedGet(getArticleEndpoint(slug), options);
 
 export const adminAddArticleAPI = async (formData) => {
   const res = await api.post("/articles/create", formData, MULTIPART);
@@ -123,7 +134,8 @@ export const adminDeleteArticleAPI = async (id, slug) => {
 };
 
 // ================= APPLICATIONS =================
-export const adminGetApplicationsAPI = () => api.get(APPLICATION_ENDPOINT);
+export const adminGetApplicationsAPI = (options) =>
+  cachedGet(APPLICATION_ENDPOINT, options);
 
 export const adminAddApplicationAPI = async (formData) => {
   const res = await api.post("/softwareapplication/add", formData, MULTIPART);
@@ -137,11 +149,23 @@ export const adminDeleteApplicationAPI = async (id) => {
   return res;
 };
 
-// ================= MESSAGES =================
-export const adminGetMessagesAPI = () => api.get("/message/getall");
+// ================= MESSAGES (RAM-only cache for privacy; cleared on logout) =================
+export const adminGetMessagesAPI = (options) =>
+  cachedGet(MESSAGES_ENDPOINT, {
+    ttl: 2 * 60 * 1000,
+    maxAge: 10 * 60 * 1000,
+    persist: false,
+    ...options,
+  });
 
-export const adminMarkMessageReadAPI = (id) =>
-  api.patch(`/message/read/${id}`);
+export const adminMarkMessageReadAPI = async (id) => {
+  const res = await api.patch(`/message/read/${id}`);
+  invalidateCache(MESSAGES_ENDPOINT);
+  return res;
+};
 
-export const adminDeleteMessageAPI = (id) =>
-  api.delete(`/message/delete/${id}`);
+export const adminDeleteMessageAPI = async (id) => {
+  const res = await api.delete(`/message/delete/${id}`);
+  invalidateCache(MESSAGES_ENDPOINT);
+  return res;
+};

@@ -6,6 +6,8 @@ import {
   adminDeleteApplicationAPI,
   adminGetApplicationsAPI,
 } from "../admin.api";
+import { getCachedData } from "@/api/cache";
+import { APPLICATION_ENDPOINT } from "@/api/application.api";
 import { AdminModal, ConfirmDeleteModal } from "../components/AdminModal";
 import AdminPageHeader from "../components/AdminPageHeader";
 import {
@@ -17,8 +19,9 @@ import {
 import Loader from "@/components/loader/Loader";
 
 const AdminApplications = () => {
-  const [applications, setApplications] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialApps = getCachedData(APPLICATION_ENDPOINT)?.data?.softwareApplications;
+  const [applications, setApplications] = useState(() => initialApps || []);
+  const [loading, setLoading] = useState(!initialApps);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [name, setName] = useState("");

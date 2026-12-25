@@ -20,7 +20,6 @@ import {
   Settings,
   Menu,
   X,
-  ExternalLink,
 } from "lucide-react";
 import { useAdminAuth } from "../adminAuthStore";
 import { adminGetMessagesAPI } from "../admin.api";
@@ -31,46 +30,18 @@ const MENU_GROUPS = [
   {
     group: "Operations",
     items: [
-      {
-        label: "Dashboard",
-        icon: LayoutDashboard,
-        links: [{ name: "Dashboard", path: "/admin" }],
-      },
-      {
-        label: "Projects",
-        icon: CalendarSearch,
-        links: [{ name: "All Projects", path: "/admin/projects" }],
-      },
-      {
-        label: "Article Post",
-        icon: PenIcon,
-        links: [{ name: "All Article", path: "/admin/articles" }],
-      },
-      {
-        label: "Messages",
-        icon: Mail,
-        links: [{ name: "Email", path: "/admin/messages" }],
-      },
+      { label: "Dashboard", icon: LayoutDashboard, path: "/admin" },
+      { label: "Projects", icon: CalendarSearch, path: "/admin/projects" },
+      { label: "Article Post", icon: PenIcon, path: "/admin/articles" },
+      { label: "Messages", icon: Mail, path: "/admin/messages" },
     ],
   },
   {
     group: "Intel Assets",
     items: [
-      {
-        label: "Skill",
-        icon: CircleCheckBig,
-        links: [{ name: "All Skills", path: "/admin/skills" }],
-      },
-      {
-        label: "Timeline",
-        icon: History,
-        links: [{ name: "All Timeline", path: "/admin/timeline" }],
-      },
-      {
-        label: "Application",
-        icon: AppWindowMac,
-        links: [{ name: "All Application", path: "/admin/applications" }],
-      },
+      { label: "Skill", icon: CircleCheckBig, path: "/admin/skills" },
+      { label: "Timeline", icon: History, path: "/admin/timeline" },
+      { label: "Application", icon: AppWindowMac, path: "/admin/applications" },
     ],
   },
   {
@@ -102,11 +73,30 @@ const AdminLayout = () => {
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [openGroups, setOpenGroups] = useState({ Setting: true, Dashboard: true });
+  const [openGroups, setOpenGroups] = useState({ Setting: true });
   const [unreadCount, setUnreadCount] = useState(0);
-  const [theme, setTheme] = useState(() =>
-    document.documentElement.classList.contains("dark") ? "dark" : "light"
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem("admin-theme") || "light"
   );
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove("dark", "light");
+    root.classList.add(theme);
+  }, [theme]);
+
+  // Restore public portfolio theme when leaving /admin
+  useEffect(() => {
+    return () => {
+      const publicTheme =
+        localStorage.getItem("theme") ||
+        localStorage.getItem("vite-ui-theme") ||
+        "dark";
+      const root = document.documentElement;
+      root.classList.remove("dark", "light");
+      root.classList.add(publicTheme === "light" ? "light" : "dark");
+    };
+  }, []);
 
   const toggleGroup = (label) => {
     setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
@@ -135,8 +125,7 @@ const AdminLayout = () => {
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
-    localStorage.setItem("theme", next);
-    document.documentElement.classList.toggle("dark", next === "dark");
+    localStorage.setItem("admin-theme", next);
   };
 
   const handleLogout = async () => {
@@ -208,13 +197,52 @@ const AdminLayout = () => {
               {group.group}
             </div>
             <div className="space-y-1">
-              {group.items.map(({ label, icon: Icon, links }) => {
+              {group.items.map(({ label, icon: Icon, path, links }) => {
+                // Direct 1-click link when item has no sub-menu
+                if (!links) {
+                  const active = isActive(path);
+                  return (
+                    <Link
+                      key={label}
+                      to={path}
+                      className={`w-full group flex items-center gap-3 px-4 py-3 rounded-sm hover:bg-slate-50 dark:hover:bg-white/5 transition-all ${
+                        active ? "bg-blue-600/10 dark:bg-white/5" : ""
+                      }`}
+                    >
+                      <span
+                        className={`h-8 w-8 rounded-sm flex items-center justify-center transition-all ${
+                          active
+                            ? "bg-blue-600 text-white shadow-lg"
+                            : "bg-slate-50 dark:bg-white/5 text-slate-400 dark:text-slate-500 group-hover:text-blue-500"
+                        }`}
+                      >
+                        <Icon size={17} />
+                      </span>
+                      <span
+                        className={`flex-1 text-left text-[13px] font-medium tracking-tight transition-colors ${
+                          active
+                            ? "text-slate-900 dark:text-white"
+                            : "text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white"
+                        }`}
+                      >
+                        {label}
+                      </span>
+                      {label === "Messages" && unreadCount > 0 && (
+                        <span className="h-5 min-w-5 px-1.5 bg-blue-600 text-white text-[9px] font-medium rounded-sm flex items-center justify-center">
+                          {unreadCount}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                }
+
                 const groupActive = links.some((l) => isActive(l.path));
                 const isOpen = openGroups[label] ?? groupActive;
                 return (
                   <div key={label}>
                     <button
                       type="button"
+                      aria-expanded={isOpen}
                       onClick={() => toggleGroup(label)}
                       className={`w-full group flex items-center gap-3 px-4 py-3 rounded-sm hover:bg-slate-50 dark:hover:bg-white/5 transition-all ${
                         groupActive ? "bg-blue-600/10 dark:bg-white/5" : ""
@@ -238,11 +266,6 @@ const AdminLayout = () => {
                       >
                         {label}
                       </span>
-                      {label === "Messages" && unreadCount > 0 && (
-                        <span className="h-5 min-w-5 px-1.5 bg-blue-600 text-white text-[9px] font-medium rounded-sm flex items-center justify-center">
-                          {unreadCount}
-                        </span>
-                      )}
                       <ChevronRight
                         size={15}
                         className={`text-slate-300 dark:text-slate-700 transition-transform duration-300 ${
@@ -251,26 +274,35 @@ const AdminLayout = () => {
                       />
                     </button>
 
-                    {isOpen && (
-                      <div className="ml-10 pl-4 border-l-2 border-slate-100 dark:border-white/5 space-y-1 mt-1 pb-2">
-                        {links.map((link) => {
-                          const active = isActive(link.path);
-                          return (
-                            <Link
-                              key={link.path}
-                              to={link.path}
-                              className={`block px-3 py-2 text-[11px] font-medium tracking-widest transition-all rounded-sm ${
-                                active
-                                  ? "text-blue-600 dark:text-blue-400 bg-blue-600/10 dark:bg-blue-500/10"
-                                  : "text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-white/5"
-                              }`}
-                            >
-                              {link.name}
-                            </Link>
-                          );
-                        })}
+                    <div
+                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
+                        isOpen
+                          ? "grid-rows-[1fr] opacity-100"
+                          : "grid-rows-[0fr] opacity-0"
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="ml-10 pl-4 border-l-2 border-slate-100 dark:border-white/5 space-y-1 mt-1 pb-2">
+                          {links.map((link) => {
+                            const active = isActive(link.path);
+                            return (
+                              <Link
+                                key={link.path}
+                                to={link.path}
+                                tabIndex={isOpen ? 0 : -1}
+                                className={`block px-3 py-2 text-[11px] font-medium tracking-widest transition-all duration-200 rounded-sm ${
+                                  active
+                                    ? "text-blue-600 dark:text-blue-400 bg-blue-600/10 dark:bg-blue-500/10"
+                                    : "text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-white/5"
+                                }`}
+                              >
+                                {link.name}
+                              </Link>
+                            );
+                          })}
+                        </div>
                       </div>
-                    )}
+                    </div>
                   </div>
                 );
               })}
@@ -280,17 +312,7 @@ const AdminLayout = () => {
       </nav>
 
       {/* FOOTER */}
-      <div className="px-5 py-4 border-t border-slate-100 dark:border-white/5 space-y-2">
-        <Link
-          to="/"
-          target="_blank"
-          className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white transition"
-        >
-          <span className="flex items-center gap-2.5">
-            <ExternalLink size={15} /> Live Portfolio
-          </span>
-          <ChevronRight size={13} />
-        </Link>
+      <div className="px-5 py-4 border-t border-slate-100 dark:border-white/5">
         <button
           type="button"
           onClick={handleLogout}

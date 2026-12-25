@@ -1,20 +1,53 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import PropTypes from "prop-types";
 import { toast } from "sonner";
-import {
-  Mail,
-  Lock,
-  ShieldCheck,
-  ArrowRight,
-  Sparkles,
-  Eye,
-  EyeOff,
-  Loader2,
-  ArrowLeft,
-} from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useAdminAuth } from "../adminAuthStore";
 import { adminForgotPasswordAPI } from "../admin.api";
 import { useSEO } from "@/hooks/useSEO";
+import { getErrorMessage } from "../admin.utils";
+
+const QR_SIZE = 25;
+
+const isFinderModule = (r, c) => {
+  const inCorner = (tr, tc) => r >= tr && r < tr + 7 && c >= tc && c < tc + 7;
+  return (
+    inCorner(0, 0) ||
+    inCorner(0, QR_SIZE - 7) ||
+    inCorner(QR_SIZE - 7, 0)
+  );
+};
+
+const isCenterGap = (r, c) => r >= 9 && r <= 15 && c >= 9 && c <= 15;
+
+const generateQrModules = () => {
+  const modules = [];
+  for (let r = 0; r < QR_SIZE; r += 1) {
+    for (let c = 0; c < QR_SIZE; c += 1) {
+      if (isFinderModule(r, c) || isCenterGap(r, c)) continue;
+      // Deterministic clean QR-like pattern
+      const hash = ((r + 3) * 31 + (c + 7) * 17 + r * c * 13) % 29;
+      if (hash < 14) {
+        modules.push({ x: c, y: r });
+      }
+    }
+  }
+  return modules;
+};
+
+const FinderPattern = ({ x, y }) => (
+  <g transform={`translate(${x}, ${y})`}>
+    <rect x="0" y="0" width="7" height="7" rx="1.2" fill="#111827" />
+    <rect x="1" y="1" width="5" height="5" rx="0.8" fill="#ffffff" />
+    <rect x="2" y="2" width="3" height="3" rx="0.5" fill="#111827" />
+  </g>
+);
+
+FinderPattern.propTypes = {
+  x: PropTypes.number.isRequired,
+  y: PropTypes.number.isRequired,
+};
 
 const AdminLogin = () => {
   useSEO({
@@ -23,6 +56,7 @@ const AdminLogin = () => {
     path: "/admin/login",
     robots: "noindex, nofollow",
   });
+
   const { login, isAuthenticated, loading: authLoading } = useAdminAuth();
   const navigate = useNavigate();
 
@@ -31,6 +65,8 @@ const AdminLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [forgotMode, setForgotMode] = useState(false);
+
+  const qrModules = useMemo(() => generateQrModules(), []);
 
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
@@ -58,13 +94,15 @@ const AdminLogin = () => {
           return;
         }
         await login(email.trim(), password);
-        toast.success("Welcome back to Admin Dashboard!");
+        toast.success("Logged in successfully!");
         navigate("/admin", { replace: true });
       }
     } catch (error) {
       toast.error(
-        error?.response?.data?.message ||
-          (forgotMode ? "Failed to send reset link" : "Invalid email or password")
+        getErrorMessage(
+          error,
+          forgotMode ? "Failed to send reset link" : "Invalid email or password"
+        )
       );
     } finally {
       setSubmitting(false);
@@ -72,159 +110,160 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="min-h-screen w-full lg:grid lg:grid-cols-2 bg-[#F8FAFC] dark:bg-[#0F172A]">
-      {/* LEFT: LOGIN FORM */}
-      <div className="min-h-screen flex items-center justify-center py-12 px-6 lg:px-12 relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-blue-600/5 via-transparent to-transparent pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 bg-white text-[#1c1e21]">
+      {/* LEFT PANEL: Full-bleed image + QR-style card with favicon */}
+      <div className="hidden lg:flex relative items-center justify-center overflow-hidden bg-[#1e1a18]">
+        <img
+          src="/assets/admin-login-bg.jpg"
+          alt=""
+          onError={(e) => {
+            e.currentTarget.src = "/assets/img/Login.png";
+          }}
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/45" />
 
-        <div className="w-full max-w-md space-y-8 relative z-10">
-          <div className="text-center space-y-4">
-            <div className="mx-auto h-16 w-16 bg-slate-900 dark:bg-blue-600 text-white rounded-2xl flex items-center justify-center font-bold text-2xl shadow-2xl shadow-blue-600/20">
-              RM
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-center gap-2 text-blue-600 dark:text-blue-400 font-bold uppercase tracking-[0.2em] text-[10px]">
-                <ShieldCheck size={14} /> High Security
-              </div>
-              <h1 className="text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white tracking-tight leading-none">
-                {forgotMode ? "Reset " : "Authorize "}
-                <span className="text-blue-600 dark:text-blue-400">
-                  {forgotMode ? "Password" : "Identity"}
-                </span>
-              </h1>
-              <p className="text-slate-500 dark:text-slate-400 text-sm">
-                {forgotMode
-                  ? "Enter your admin email to receive a reset link."
-                  : "Synchronize with your portfolio command center."}
-              </p>
-            </div>
-          </div>
+        <div className="relative z-10 flex flex-col items-center text-center px-8">
+          <p className="text-white text-[17px] font-medium tracking-tight mb-5 drop-shadow">
+            Admin Portfolio Portal
+          </p>
 
-          <form
-            onSubmit={handleSubmit}
-            className="bg-white dark:bg-[#1E293B]/60 backdrop-blur-xl p-8 rounded-2xl border border-slate-200/70 dark:border-white/5 shadow-2xl shadow-slate-200/50 dark:shadow-none space-y-5"
-          >
-            <div className="space-y-2">
-              <label
-                htmlFor="admin-email"
-                className="text-xs font-semibold text-slate-600 dark:text-slate-300"
-              >
-                Email Address
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                <input
-                  id="admin-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@example.com"
-                  required
-                  className="w-full h-12 pl-11 pr-4 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/60 text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500/40"
+          <div className="relative bg-white p-4 rounded-2xl shadow-2xl w-[224px] h-[224px] flex items-center justify-center">
+            <svg
+              viewBox={`0 0 ${QR_SIZE} ${QR_SIZE}`}
+              className="w-full h-full"
+              aria-hidden="true"
+            >
+              <FinderPattern x={0} y={0} />
+              <FinderPattern x={QR_SIZE - 7} y={0} />
+              <FinderPattern x={0} y={QR_SIZE - 7} />
+              {qrModules.map((mod) => (
+                <rect
+                  key={`${mod.x}-${mod.y}`}
+                  x={mod.x}
+                  y={mod.y}
+                  width="0.92"
+                  height="0.92"
+                  rx="0.22"
+                  fill="#111827"
+                />
+              ))}
+            </svg>
+
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="h-12 w-12 rounded-full bg-white p-1 shadow-md flex items-center justify-center">
+                <img
+                  src="/favicon-icon.svg"
+                  alt="Raushan Mehta"
+                  className="h-full w-full object-contain"
                 />
               </div>
             </div>
+          </div>
+
+          <p className="text-white/90 text-[13px] max-w-[230px] leading-snug mt-5 drop-shadow">
+            Securely sign in to manage your projects, articles, and portfolio.
+          </p>
+          <p className="text-white text-[22px] font-bold tracking-[0.12em] mt-2 drop-shadow-md">
+            RM-ADM-PORT
+          </p>
+        </div>
+      </div>
+
+      {/* RIGHT PANEL: Clean white login form */}
+      <div className="flex flex-col items-center justify-center min-h-screen px-6 sm:px-10 py-10 bg-white">
+        <div className="w-full max-w-[400px] flex flex-col items-center">
+          {/* Favicon icon replacing Facebook logo */}
+          <img
+            src="/favicon-icon.svg"
+            alt="Raushan Mehta"
+            className="h-14 w-14 mb-5 object-contain"
+          />
+
+          <h1 className="text-[19px] font-semibold text-[#1c1e21] text-center mb-6">
+            {forgotMode ? "Reset your password" : "Log into Admin Panel"}
+          </h1>
+
+          <form onSubmit={handleSubmit} className="w-full space-y-3.5">
+            <div>
+              <input
+                id="admin-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Email address"
+                autoComplete="email"
+                required
+                className="h-[56px] w-full rounded-[14px] border border-[#ccd0d5] bg-white px-4 text-[15px] text-[#1c1e21] placeholder:text-[#65676b] outline-none transition focus:border-[#0866FF] focus:ring-2 focus:ring-[#0866FF]/20"
+              />
+            </div>
 
             {!forgotMode && (
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <label
-                    htmlFor="admin-password"
-                    className="text-xs font-semibold text-slate-600 dark:text-slate-300"
-                  >
-                    Password
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setForgotMode(true)}
-                    className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:opacity-80"
-                  >
-                    Forgot?
-                  </button>
-                </div>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <input
-                    id="admin-password"
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    required
-                    className="w-full h-12 pl-11 pr-11 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/60 text-sm text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500/40"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white"
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
+              <div className="relative">
+                <input
+                  id="admin-password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Password"
+                  autoComplete="current-password"
+                  required
+                  className="h-[56px] w-full rounded-[14px] border border-[#ccd0d5] bg-white pl-4 pr-12 text-[15px] text-[#1c1e21] placeholder:text-[#65676b] outline-none transition focus:border-[#0866FF] focus:ring-2 focus:ring-[#0866FF]/20"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-[#65676b] hover:text-[#1c1e21] transition"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
               </div>
             )}
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full h-12 rounded-xl bg-slate-900 dark:bg-blue-600 hover:opacity-95 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-xl shadow-blue-600/20 transition disabled:opacity-60"
+              className="mt-2 h-[46px] w-full rounded-full bg-[#0866FF] hover:bg-[#075CE5] active:scale-[0.99] text-white text-[15px] font-semibold transition flex items-center justify-center gap-2 disabled:opacity-65"
             >
               {submitting ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" />
-                  {forgotMode ? "Sending..." : "Verifying..."}
+                  <Loader2 size={17} className="animate-spin" />
+                  {forgotMode ? "Sending..." : "Logging in..."}
                 </>
+              ) : forgotMode ? (
+                "Send reset link"
               ) : (
-                <>
-                  {forgotMode ? "Send Reset Link" : "Login to Dashboard"}
-                  <ArrowRight size={16} />
-                </>
+                "Log in"
               )}
             </button>
-
-            <div className="pt-2 flex items-center justify-between text-xs">
-              <Link
-                to="/"
-                className="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-white transition"
-              >
-                <ArrowLeft size={14} /> Back to Portfolio
-              </Link>
-              {forgotMode && (
-                <button
-                  type="button"
-                  onClick={() => setForgotMode(false)}
-                  className="text-blue-600 dark:text-blue-400 font-medium"
-                >
-                  Back to Login
-                </button>
-              )}
-            </div>
           </form>
-        </div>
-      </div>
 
-      {/* RIGHT: BRAND PANEL */}
-      <div className="hidden lg:flex relative overflow-hidden bg-slate-900 items-end p-14">
-        <div className="absolute inset-0 bg-gradient-to-tr from-[#0F172A] via-blue-950/70 to-indigo-900/40" />
-        <div className="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-blue-500/20 blur-3xl" />
-        <div className="absolute bottom-20 left-10 h-64 w-64 rounded-full bg-purple-500/15 blur-3xl" />
+          <button
+            type="button"
+            onClick={() => setForgotMode((prev) => !prev)}
+            className="mt-5 text-[14px] font-medium text-[#1c1e21] hover:underline transition"
+          >
+            {forgotMode ? "Back to log in" : "Forgot password?"}
+          </button>
 
-        <div className="relative z-10 w-full max-w-lg bg-white/5 backdrop-blur-md p-8 rounded-2xl border border-white/10 space-y-4 shadow-2xl">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 bg-blue-500/20 text-blue-400 rounded-xl flex items-center justify-center">
-              <Sparkles size={20} />
-            </div>
-            <h3 className="text-xl font-semibold text-white tracking-tight">
-              The Dashboard of the Future
-            </h3>
+          <Link
+            to="/"
+            className="mt-8 text-[14px] font-medium text-[#1c1e21] hover:text-[#0866FF] transition"
+          >
+            Return to portfolio website
+          </Link>
+
+          <div className="mt-12 flex items-center gap-2 text-[#65676b]">
+            <img
+              src="/favicon-icon.svg"
+              alt=""
+              className="h-4 w-4 object-contain opacity-85"
+            />
+            <span className="text-[13px] font-medium tracking-tight">
+              Raushan Mehta
+            </span>
           </div>
-          <p className="text-slate-300 text-sm leading-relaxed">
-            Manage your projects, articles, skills, timeline, toolbox, and inbox
-            from one unified command center — synced instantly with your live
-            portfolio cache.
-          </p>
         </div>
       </div>
     </div>

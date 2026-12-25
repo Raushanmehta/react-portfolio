@@ -4,6 +4,7 @@ import { lazy, Suspense } from "react";
 import Loader from "./components/loader/Loader";
 import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
+import WelcomeSignatureModal from "./components/WelcomeSignatureModal";
 import { ThemeProvider } from "./components/ui/theme-provider";
 import { Toaster } from "./components/ui/sonner";
 import ErrorPage from "./pages/error/ErrorPage";
@@ -33,6 +34,7 @@ const AdminSettings = lazy(() => import("./admin/pages/AdminSettings"));
 
 const PublicLayout = () => (
   <>
+    <WelcomeSignatureModal />
     <Navbar />
     <Outlet />
     <Footer />

@@ -54,7 +54,7 @@ export const AdminModal = ({
             <X size={18} />
           </button>
         </div>
-        <div className="p-6 overflow-y-auto flex-1">{children}</div>
+        <div className="p-6 overflow-y-auto no-scrollbar flex-1">{children}</div>
       </div>
     </div>
   );

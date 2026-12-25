@@ -16,7 +16,7 @@ import {
 } from "../admin.api";
 import { ConfirmDeleteModal } from "../components/AdminModal";
 import AdminPageHeader from "../components/AdminPageHeader";
-import { ADMIN_CARD_CLS, reverseCopy } from "../admin.utils";
+import { ADMIN_CARD_CLS, getErrorMessage, reverseCopy } from "../admin.utils";
 import Loader from "@/components/loader/Loader";
 
 const AdminMessages = () => {
@@ -80,8 +80,8 @@ const AdminMessages = () => {
         prev && prev._id === msg._id ? { ...prev, isRead: true } : prev
       );
       toast.success("Marked as read");
-    } catch {
-      toast.error("Failed to mark message as read");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to mark message as read"));
     }
   };
 
@@ -104,8 +104,8 @@ const AdminMessages = () => {
       });
       toast.success("Message deleted");
       setDeleteTarget(null);
-    } catch {
-      toast.error("Failed to delete message");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to delete message"));
     } finally {
       setDeleting(false);
     }
@@ -157,7 +157,7 @@ const AdminMessages = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* LIST */}
-        <div className={`lg:col-span-2 ${ADMIN_CARD_CLS} overflow-hidden max-h-[65vh] overflow-y-auto divide-y divide-slate-100 dark:divide-white/5`}>
+        <div className={`lg:col-span-2 ${ADMIN_CARD_CLS} overflow-hidden max-h-[65vh] overflow-y-auto no-scrollbar divide-y divide-slate-100 dark:divide-white/5`}>
           {filtered.map((msg) => {
             const isSelected = selected?._id === msg._id;
             return (

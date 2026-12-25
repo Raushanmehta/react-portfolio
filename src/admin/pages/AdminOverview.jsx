@@ -34,7 +34,14 @@ import {
   adminGetProjectsAPI,
   adminGetSkillsAPI,
   adminGetTimelinesAPI,
+  MESSAGES_ENDPOINT,
 } from "../admin.api";
+import { getCachedData } from "@/api/cache";
+import { PROJECTS_ENDPOINT } from "@/api/project.api";
+import { SKILLS_ENDPOINT } from "@/api/skill.api";
+import { ARTICLES_ENDPOINT } from "@/api/article.api";
+import { APPLICATION_ENDPOINT } from "@/api/application.api";
+import { TIMELINES_ENDPOINT } from "@/api/timeline.api";
 import Loader from "@/components/loader/Loader";
 import { ConfirmDeleteModal } from "../components/AdminModal";
 import { safeUrl } from "@/lib/sanitize";
@@ -43,13 +50,32 @@ const AdminOverview = () => {
   const { user } = useAdminAuth();
   const { setUnreadCount } = useOutletContext() || {};
 
-  const [loading, setLoading] = useState(true);
-  const [projects, setProjects] = useState([]);
-  const [skills, setSkills] = useState([]);
-  const [messages, setMessages] = useState([]);
-  const [articles, setArticles] = useState([]);
-  const [applications, setApplications] = useState([]);
-  const [timelines, setTimelines] = useState([]);
+  const [projects, setProjects] = useState(
+    () => getCachedData(PROJECTS_ENDPOINT)?.data?.projects || []
+  );
+  const [skills, setSkills] = useState(
+    () => getCachedData(SKILLS_ENDPOINT)?.data?.skills || []
+  );
+  const [messages, setMessages] = useState(
+    () => getCachedData(MESSAGES_ENDPOINT)?.data?.messages || []
+  );
+  const [articles, setArticles] = useState(
+    () => getCachedData(ARTICLES_ENDPOINT)?.data?.articles || []
+  );
+  const [applications, setApplications] = useState(
+    () => getCachedData(APPLICATION_ENDPOINT)?.data?.softwareApplications || []
+  );
+  const [timelines, setTimelines] = useState(
+    () => getCachedData(TIMELINES_ENDPOINT)?.data?.timelines || []
+  );
+  const [loading, setLoading] = useState(
+    () =>
+      !(
+        getCachedData(PROJECTS_ENDPOINT) &&
+        getCachedData(SKILLS_ENDPOINT) &&
+        getCachedData(ARTICLES_ENDPOINT)
+      )
+  );
   const [deleteAppTarget, setDeleteAppTarget] = useState(null);
   const [deletingApp, setDeletingApp] = useState(false);
 
@@ -499,7 +525,7 @@ const AdminOverview = () => {
                 Manage <ArrowUpRight size={13} />
               </Link>
             </div>
-            <div className="max-h-[380px] overflow-y-auto divide-y divide-slate-100 dark:divide-white/5">
+            <div className="max-h-[380px] overflow-y-auto no-scrollbar divide-y divide-slate-100 dark:divide-white/5">
               {skills.length > 0 ? (
                 skills.map((skill) => {
                   const level = getSkillLevel(Number(skill.proficiency) || 0);
@@ -568,7 +594,7 @@ const AdminOverview = () => {
                 Manage <ArrowUpRight size={13} />
               </Link>
             </div>
-            <div className="max-h-[380px] overflow-y-auto divide-y divide-slate-100 dark:divide-white/5">
+            <div className="max-h-[380px] overflow-y-auto no-scrollbar divide-y divide-slate-100 dark:divide-white/5">
               {applications.length > 0 ? (
                 applications.map((app) => (
                   <div
@@ -689,9 +715,11 @@ const AdminOverview = () => {
         <div className="bg-white dark:bg-[#1E293B]/50 backdrop-blur-md rounded-2xl p-12 ring-1 ring-slate-100 dark:ring-white/5 text-center relative overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-25" />
           <div className="flex flex-col items-center gap-5">
-            <div className="h-14 w-14 bg-slate-900 dark:bg-blue-600 text-white rounded-[1.2rem] flex items-center justify-center font-bold text-2xl shadow-2xl">
-              RM
-            </div>
+            <img
+              src="/favicon-icon.svg"
+              alt="Raushan Mehta"
+              className="h-14 w-14 rounded-[1.2rem] object-contain shadow-2xl"
+            />
             <div className="space-y-1">
               <p className="font-bold tracking-[0.1em] text-sm text-slate-900 dark:text-white">
                 Raushan Mehta Portfolio Protocol

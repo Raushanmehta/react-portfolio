@@ -17,6 +17,8 @@ import {
   adminGetProjectsAPI,
   adminUpdateProjectAPI,
 } from "../admin.api";
+import { getCachedData } from "@/api/cache";
+import { PROJECTS_ENDPOINT } from "@/api/project.api";
 import { AdminModal, ConfirmDeleteModal } from "../components/AdminModal";
 import AdminPageHeader from "../components/AdminPageHeader";
 import {
@@ -44,8 +46,9 @@ const EMPTY_FORM = {
 };
 
 const AdminProjects = () => {
-  const [projects, setProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialProjects = getCachedData(PROJECTS_ENDPOINT)?.data?.projects;
+  const [projects, setProjects] = useState(() => reverseCopy(initialProjects));
+  const [loading, setLoading] = useState(!initialProjects);
   const [search, setSearch] = useState("");
 
   const [modalOpen, setModalOpen] = useState(false);
