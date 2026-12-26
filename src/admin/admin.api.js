@@ -27,6 +27,9 @@ export const adminGetMeAPI = () => api.get("/user/me");
 export const adminForgotPasswordAPI = (email) =>
   api.post("/user/password/forgot", { email });
 
+export const adminResetPasswordAPI = (token, password, confirmPassword) =>
+  api.put(`/user/password/reset/${token}`, { password, confirmPassword });
+
 export const adminUpdateProfileAPI = async (formData) => {
   const res = await api.put("/user/update/me", formData, MULTIPART);
   invalidateCache(PROFILE_ENDPOINT);

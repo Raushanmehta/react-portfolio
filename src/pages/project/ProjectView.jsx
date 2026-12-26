@@ -1,8 +1,13 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import PropTypes from "prop-types";
-import { getProject, getProjectEndpoint } from "@/api/project.api";
+import {
+  getProject,
+  getProjectEndpoint,
+  PROJECTS_ENDPOINT,
+} from "@/api/project.api";
+import { getCachedData } from "@/api/cache";
 import { useCachedQuery } from "@/hooks/useCachedQuery";
 import { useSEO, SITE_URL } from "@/hooks/useSEO";
 import { toast } from "sonner";
@@ -13,18 +18,26 @@ import { GithubIcon, ProjectorIcon, Calendar, Laptop } from "lucide-react";
 const ProjectView = () => {
   const { id } = useParams();
 
-  const { data: project, loading, error } = useCachedQuery({
+  const { data: fetchedProject, loading, error } = useCachedQuery({
     endpoint: id ? getProjectEndpoint(id) : null,
     fetcher: () => getProject(id),
     select: (res) => res?.data?.project || null,
     enabled: Boolean(id),
   });
 
+  // Instant fallback from cached project list so clicking a card never flashes "not found"
+  const cachedFallbackProject = id
+    ? getCachedData(PROJECTS_ENDPOINT)?.data?.projects?.find(
+        (p) => String(p._id) === String(id)
+      ) || null
+    : null;
+  const project = fetchedProject || cachedFallbackProject;
+
   useEffect(() => {
-    if (error) {
+    if (error && !project) {
       toast.error(error?.response?.data?.message || "Failed to fetch project");
     }
-  }, [error]);
+  }, [error, project]);
 
   useSEO({
     title: project?.title
@@ -54,7 +67,7 @@ const ProjectView = () => {
       : null,
   });
 
-  if (loading) {
+  if (loading && !project) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader />

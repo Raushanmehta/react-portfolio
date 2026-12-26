@@ -20,6 +20,7 @@ const Articles = lazy(() => import("./pages/article/Articles"));
 // Lazy-loaded Admin Dashboard (zero bundle cost for regular portfolio visitors)
 const AdminLayout = lazy(() => import("./admin/components/AdminLayout"));
 const AdminLogin = lazy(() => import("./admin/pages/AdminLogin"));
+const AdminResetPassword = lazy(() => import("./admin/pages/AdminResetPassword"));
 const AdminOverview = lazy(() => import("./admin/pages/AdminOverview"));
 const AdminProjects = lazy(() => import("./admin/pages/AdminProjects"));
 const AdminArticles = lazy(() => import("./admin/pages/AdminArticles"));
@@ -70,9 +71,15 @@ const App = () => {
               <Route path="*" element={<ErrorPage />} />
             </Route>
 
+            {/* Password Reset Route (matches email link /password/reset/:token) */}
+            <Route path="/password/reset/:token" element={<AdminRoot />}>
+              <Route index element={<AdminResetPassword />} />
+            </Route>
+
             {/* Admin Dashboard Routes */}
             <Route path="/admin" element={<AdminRoot />}>
               <Route path="login" element={<AdminLogin />} />
+              <Route path="password/reset/:token" element={<AdminResetPassword />} />
               <Route element={<AdminLayout />}>
                 <Route index element={<AdminOverview />} />
                 <Route path="projects" element={<AdminProjects />} />
