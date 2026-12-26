@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { recordSiteVisitAPI } from "@/api/visit.api";
 
 const STORAGE_KEY = "rm_welcome_signature_accepted";
 const OPEN_DELAY_MS = 10_000;
@@ -25,12 +26,18 @@ const WelcomeSignatureModal = () => {
   }, []);
 
   const handleAccept = () => {
+    let firstAccept = true;
     try {
+      firstAccept = !window.sessionStorage.getItem(STORAGE_KEY);
       window.sessionStorage.setItem(STORAGE_KEY, "true");
     } catch {
       // Ignore storage errors
     }
     setOpen(false);
+
+    if (firstAccept) {
+      recordSiteVisitAPI().catch(() => {});
+    }
   };
 
   useEffect(() => {

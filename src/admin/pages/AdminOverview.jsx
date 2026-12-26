@@ -18,6 +18,7 @@ import {
   Briefcase,
   GraduationCap,
   Trash2,
+  Eye,
 } from "lucide-react";
 import { useAdminAuth } from "../adminAuthStore";
 import {
@@ -34,7 +35,9 @@ import {
   adminGetProjectsAPI,
   adminGetSkillsAPI,
   adminGetTimelinesAPI,
+  adminGetVisitStatsAPI,
   MESSAGES_ENDPOINT,
+  VISITS_STATS_ENDPOINT,
 } from "../admin.api";
 import { getCachedData } from "@/api/cache";
 import { PROJECTS_ENDPOINT } from "@/api/project.api";
@@ -68,6 +71,10 @@ const AdminOverview = () => {
   const [timelines, setTimelines] = useState(
     () => getCachedData(TIMELINES_ENDPOINT)?.data?.timelines || []
   );
+  const [visitStats, setVisitStats] = useState(() => {
+    const cached = getCachedData(VISITS_STATS_ENDPOINT)?.data;
+    return { total: cached?.total || 0, today: cached?.today || 0 };
+  });
   const [loading, setLoading] = useState(
     () =>
       !(
@@ -84,7 +91,7 @@ const AdminOverview = () => {
 
     const loadAll = async () => {
       try {
-        const [projRes, skillRes, msgRes, artRes, appRes, timeRes] =
+        const [projRes, skillRes, msgRes, artRes, appRes, timeRes, visitRes] =
           await Promise.all([
             adminGetProjectsAPI(),
             adminGetSkillsAPI(),
@@ -92,6 +99,7 @@ const AdminOverview = () => {
             adminGetArticlesAPI(),
             adminGetApplicationsAPI(),
             adminGetTimelinesAPI(),
+            adminGetVisitStatsAPI().catch(() => null),
           ]);
 
         if (!isMounted) return;
@@ -103,6 +111,12 @@ const AdminOverview = () => {
         setArticles(artRes?.data?.articles || []);
         setApplications(appRes?.data?.softwareApplications || []);
         setTimelines(timeRes?.data?.timelines || []);
+        if (visitRes?.data) {
+          setVisitStats({
+            total: visitRes.data.total || 0,
+            today: visitRes.data.today || 0,
+          });
+        }
       } catch (err) {
         console.error(err);
         toast.error("Failed to load dashboard overview");
@@ -190,10 +204,19 @@ const AdminOverview = () => {
         </div>
       </div>
 
-      {/* 4 STAT CARDS OVERLAY (exact dashboard/ styling) */}
+      {/* 5 STAT CARDS OVERLAY (exact dashboard/ styling + live Site Visits) */}
       <div className="max-w-screen-2xl mx-auto px-6 lg:px-10 -mt-24 relative z-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
           {[
+            {
+              title: "Site Visits",
+              value: visitStats.total,
+              sub: `+${visitStats.today} today`,
+              to: "/admin",
+              icon: Eye,
+              iconWrap: "bg-cyan-500/10 text-cyan-500 group-hover:bg-cyan-500",
+              linkColor: "text-cyan-500",
+            },
             {
               title: "Project",
               value: projects.length,

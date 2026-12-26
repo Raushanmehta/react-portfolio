@@ -8,6 +8,7 @@ import { ARTICLES_ENDPOINT, getArticleEndpoint } from "@/api/article.api";
 import { APPLICATION_ENDPOINT } from "@/api/application.api";
 
 export const MESSAGES_ENDPOINT = "/message/getall";
+export const VISITS_STATS_ENDPOINT = "/visits/stats";
 const MULTIPART = { headers: { "Content-Type": "multipart/form-data" } };
 
 // ================= AUTH =================
@@ -19,6 +20,7 @@ export const adminLogoutAPI = async () => {
     return await api.get("/user/logout");
   } finally {
     invalidateCache(MESSAGES_ENDPOINT);
+    invalidateCache(VISITS_STATS_ENDPOINT);
   }
 };
 
@@ -151,6 +153,15 @@ export const adminDeleteApplicationAPI = async (id) => {
   invalidateCache(APPLICATION_ENDPOINT);
   return res;
 };
+
+// ================= SITE VISITS (RAM-only cache; cleared on logout) =================
+export const adminGetVisitStatsAPI = (options) =>
+  cachedGet(VISITS_STATS_ENDPOINT, {
+    ttl: 60 * 1000,
+    maxAge: 5 * 60 * 1000,
+    persist: false,
+    ...options,
+  });
 
 // ================= MESSAGES (RAM-only cache for privacy; cleared on logout) =================
 export const adminGetMessagesAPI = (options) =>
