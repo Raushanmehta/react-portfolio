@@ -1,10 +1,8 @@
-import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 import { ArrowUpRight, HandHeart } from "lucide-react";
 import { motion } from "motion/react";
+import AnimatedButton from "@/components/AnimatedButton";
 import { getMyProfile, PROFILE_ENDPOINT } from "@/api/user.api";
 import { useCachedQuery } from "@/hooks/useCachedQuery";
-import { safeUrl } from "@/lib/sanitize";
 
 const container = {
   hidden: { opacity: 0 },
@@ -82,31 +80,23 @@ const HeroSection = () => {
       {/* Actions */}
       <motion.div
         variants={item}
-        className="flex flex-col sm:flex-row gap-4 mt-6"
+        className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-6"
       >
-        <motion.a
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          transition={{ duration: 0.2 }}
-          href="/contact"
-          className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#b820e6] to-[#da7d20] text-white flex items-center gap-2"
-        >
-          Hire me <ArrowUpRight />
-        </motion.a>
+        <AnimatedButton
+          label="Hire me"
+          to="/contact"
+          variant="gradient"
+          icon={ArrowUpRight}
+        />
 
         {user?.resume?.url && (
-          <motion.div
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            transition={{ duration: 0.2 }}
-          >
-            <Link to={safeUrl(user.resume.url)} target="_blank" rel="noopener noreferrer">
-              <Button className="rounded-full px-6 py-6 text-lg 
-              bg-gradient-to-r from-[#b820e6] to-[#da7d20]">
-                Resume <ArrowUpRight />
-              </Button>
-            </Link>
-          </motion.div>
+          <AnimatedButton
+            label="Resume"
+            href={user.resume.url}
+            external
+            variant="gradient"
+            icon={ArrowUpRight}
+          />
         )}
       </motion.div>
     </motion.div>

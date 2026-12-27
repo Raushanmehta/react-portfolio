@@ -40,7 +40,7 @@ const AdminProfile = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A] via-transparent to-transparent" />
 
         <div className="max-w-screen-2xl mx-auto px-6 lg:px-10 h-full flex items-end pb-24 relative">
-          <div className="flex items-center gap-2 text-[10px] font-bold text-blue-400 uppercase tracking-[0.4em] mb-4">
+          <div className="flex items-center gap-2 text-xs font-bold text-blue-400 uppercase tracking-wide mb-4">
             <ShieldCheck size={14} /> Operational Identity Hub
           </div>
         </div>
@@ -50,34 +50,34 @@ const AdminProfile = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* LEFT: IDENTITY CARD */}
           <div className="lg:col-span-4 space-y-8">
-            <div className="bg-white dark:bg-[#1E293B] p-8 rounded-2xl shadow-2xl dark:shadow-none shadow-slate-200/50 border border-slate-200 dark:border-white/5 relative overflow-hidden group">
+            <div className="bg-white dark:bg-[#1E293B] p-8 rounded-2xl border border-slate-200 dark:border-white/5 relative overflow-hidden group">
               <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity dark:text-white pointer-events-none">
                 <User size={120} />
               </div>
 
               <div className="relative flex flex-col items-center text-center space-y-6">
                 <div className="relative">
-                  <div className="h-32 w-32 rounded-2xl p-1.5 bg-gradient-to-tr from-blue-600 to-indigo-400 shadow-2xl">
+                  <div className="h-32 w-32 rounded-2xl p-1.5 bg-gradient-to-tr from-blue-600 to-indigo-400">
                     <img
-                      src={user?.avatar?.url || "/favicon-icon.svg"}
+                      src={user?.avatar?.url ||"/favicon-icon.svg"}
                       alt="avatar"
                       className="w-full h-full object-cover rounded-2xl ring-4 ring-white dark:ring-white/10"
                     />
                   </div>
-                  <div className="absolute -bottom-2 -right-2 h-10 w-10 bg-emerald-500 text-white rounded-2xl flex items-center justify-center border-4 border-white dark:border-[#1E293B] shadow-lg">
+                  <div className="absolute -bottom-2 -right-2 h-10 w-10 bg-emerald-500 text-white rounded-2xl flex items-center justify-center border-4 border-white dark:border-[#1E293B]">
                     <CheckCircle size={20} />
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <h3 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
-                    {user?.fullName || "Admin User"}
+                    {user?.fullName ||"Admin User"}
                   </h3>
                   <div className="flex flex-wrap justify-center gap-2">
-                    <span className="bg-blue-600/10 text-blue-600 dark:text-blue-400 px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest">
+                    <span className="bg-blue-600/10 text-blue-600 dark:text-blue-400 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-normal">
                       System Operator
                     </span>
-                    <span className="text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-white/10 px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-widest">
+                    <span className="text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-white/10 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-normal">
                       Active Session
                     </span>
                   </div>
@@ -89,11 +89,11 @@ const AdminProfile = () => {
                       <Mail size={18} />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                      <p className="text-xs font-bold uppercase tracking-normal text-slate-400 dark:text-slate-500">
                         Primary Channel
                       </p>
                       <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                        {user?.email || "N/A"}
+                        {user?.email ||"N/A"}
                       </p>
                     </div>
                   </div>
@@ -103,11 +103,11 @@ const AdminProfile = () => {
                       <Phone size={18} />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                      <p className="text-xs font-bold uppercase tracking-normal text-slate-400 dark:text-slate-500">
                         Secure Line
                       </p>
                       <p className="text-sm font-bold text-slate-900 dark:text-white">
-                        {user?.phone || "N/A"}
+                        {user?.phone ||"N/A"}
                       </p>
                     </div>
                   </div>
@@ -119,7 +119,7 @@ const AdminProfile = () => {
                       href={safeUrl(user.githubURL)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="h-12 w-12 bg-slate-900 dark:bg-white dark:text-slate-900 text-white rounded-2xl flex items-center justify-center hover:scale-110 shadow-xl transition-all"
+                      className="h-12 w-12 bg-slate-900 dark:bg-white dark:text-slate-900 text-white rounded-2xl flex items-center justify-center hover:scale-110 transition-all"
                     >
                       <Github size={20} />
                     </a>
@@ -129,7 +129,7 @@ const AdminProfile = () => {
                       href={safeUrl(user.linkedInURL)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="h-12 w-12 bg-[#0077b5] text-white rounded-2xl flex items-center justify-center hover:scale-110 shadow-xl transition-all"
+                      className="h-12 w-12 bg-[#0077b5] text-white rounded-2xl flex items-center justify-center hover:scale-110 transition-all"
                     >
                       <Linkedin size={20} />
                     </a>
@@ -139,7 +139,7 @@ const AdminProfile = () => {
                       href={safeUrl(user.instagramURL)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="h-12 w-12 bg-rose-500 text-white rounded-2xl flex items-center justify-center hover:scale-110 shadow-xl transition-all"
+                      className="h-12 w-12 bg-rose-500 text-white rounded-2xl flex items-center justify-center hover:scale-110 transition-all"
                     >
                       <Instagram size={20} />
                     </a>
@@ -149,7 +149,7 @@ const AdminProfile = () => {
                       href={safeUrl(user.facebookURL)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="h-12 w-12 bg-blue-800 text-white rounded-2xl flex items-center justify-center hover:scale-110 shadow-xl transition-all"
+                      className="h-12 w-12 bg-blue-800 text-white rounded-2xl flex items-center justify-center hover:scale-110 transition-all"
                     >
                       <Facebook size={20} />
                     </a>
@@ -159,7 +159,7 @@ const AdminProfile = () => {
                 <button
                   type="button"
                   onClick={() => navigate("/admin/settings/profile/update")}
-                  className="w-full h-14 bg-slate-900 dark:bg-blue-600 hover:opacity-90 text-white font-bold uppercase tracking-widest text-[10px] rounded-2xl transition-all shadow-xl inline-flex items-center justify-center gap-2"
+                  className="w-full h-14 bg-slate-900 dark:bg-blue-600 hover:opacity-90 text-white font-bold uppercase tracking-normal text-xs rounded-2xl transition-all inline-flex items-center justify-center gap-2"
                 >
                   Recalibrate Identity <PenTool size={14} />
                 </button>
@@ -169,19 +169,19 @@ const AdminProfile = () => {
 
           {/* RIGHT: INTEL TABS */}
           <div className="lg:col-span-8 space-y-8">
-            <div className="bg-white dark:bg-[#1E293B] p-2 rounded-2xl shadow-xl dark:shadow-none shadow-slate-200/50 border border-slate-200 dark:border-white/5 inline-flex flex-wrap gap-2">
+            <div className="bg-white dark:bg-[#1E293B] p-2 rounded-2xl border border-slate-200 dark:border-white/5 inline-flex flex-wrap gap-2">
               {[
-                { key: "about", label: "About System" },
-                { key: "resume", label: "Asset Resume" },
-                { key: "project", label: "Operational Logs" },
+                { key: "about", label: "About System"},
+                { key: "resume", label: "Asset Resume"},
+                { key: "project", label: "Operational Logs"},
               ].map((t) => (
                 <button
                   key={t.key}
                   type="button"
                   onClick={() => setActiveTab(t.key)}
-                  className={`rounded-2xl h-10 px-6 sm:px-8 font-bold uppercase text-[10px] tracking-widest transition-all ${
+                  className={`rounded-2xl h-10 px-6 sm:px-8 font-bold uppercase text-xs tracking-normal transition-all ${
                     activeTab === t.key
-                      ? "bg-blue-600 text-white shadow-lg"
+                      ? "bg-blue-600 text-white"
                       : "text-slate-600 dark:text-white/80 hover:bg-slate-100 dark:hover:bg-white/5"
                   }`}
                 >
@@ -190,13 +190,13 @@ const AdminProfile = () => {
               ))}
             </div>
 
-            {activeTab === "about" && (
-              <div className="bg-white dark:bg-[#1E293B] p-8 sm:p-10 rounded-2xl shadow-2xl dark:shadow-none shadow-slate-200/50 border border-slate-200 dark:border-white/5">
+            {activeTab === "about"&& (
+              <div className="bg-white dark:bg-[#1E293B] p-8 sm:p-10 rounded-2xl border border-slate-200 dark:border-white/5">
                 <div className="flex items-center gap-3 mb-8 border-b border-slate-100 dark:border-white/5 pb-5">
-                  <div className="h-10 w-10 bg-slate-900 dark:bg-blue-600 text-white rounded-[0.75rem] flex items-center justify-center shadow-lg">
+                  <div className="h-10 w-10 bg-slate-900 dark:bg-blue-600 text-white rounded-[0.75rem] flex items-center justify-center">
                     <Sparkles size={20} />
                   </div>
-                  <h2 className="font-bold uppercase tracking-[0.2em] text-[11px] text-slate-400">
+                  <h2 className="font-bold uppercase tracking-wide text-xs text-slate-400">
                     Identity Synthesis
                   </h2>
                 </div>
@@ -207,14 +207,14 @@ const AdminProfile = () => {
               </div>
             )}
 
-            {activeTab === "resume" && (
-              <div className="bg-white dark:bg-[#1E293B] p-8 sm:p-10 rounded-2xl shadow-2xl dark:shadow-none shadow-slate-200/50 border border-slate-200 dark:border-white/5">
+            {activeTab === "resume"&& (
+              <div className="bg-white dark:bg-[#1E293B] p-8 sm:p-10 rounded-2xl border border-slate-200 dark:border-white/5">
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-8 border-b border-slate-100 dark:border-white/5 pb-5">
                   <div className="flex items-center gap-3">
                     <div className="h-10 w-10 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-[0.75rem] flex items-center justify-center">
                       <Layout size={20} />
                     </div>
-                    <h2 className="font-bold uppercase tracking-[0.2em] text-[11px] text-slate-400">
+                    <h2 className="font-bold uppercase tracking-wide text-xs text-slate-400">
                       Structural Asset (Resume)
                     </h2>
                   </div>
@@ -222,7 +222,7 @@ const AdminProfile = () => {
                     href={safeUrl(user?.resume?.url)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="h-10 px-6 rounded-[0.75rem] font-bold uppercase text-[10px] tracking-widest text-blue-600 dark:text-blue-400 hover:bg-blue-600/10 inline-flex items-center gap-2 transition"
+                    className="h-10 px-6 rounded-[0.75rem] font-bold uppercase text-xs tracking-normal text-blue-600 dark:text-blue-400 hover:bg-blue-600/10 inline-flex items-center gap-2 transition"
                   >
                     Export Asset <ExternalLink size={14} />
                   </a>
@@ -232,7 +232,7 @@ const AdminProfile = () => {
                     href={safeUrl(user.resume.url)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="relative group block overflow-hidden rounded-2xl ring-1 ring-slate-100 dark:ring-white/5 shadow-xl"
+                    className="relative group block overflow-hidden rounded-2xl ring-1 ring-slate-100 dark:ring-white/5"
                   >
                     <img
                       src={user.resume.url}
@@ -240,7 +240,7 @@ const AdminProfile = () => {
                       className="w-full h-auto transition-transform duration-1000 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <div className="bg-white p-4 h-16 w-16 rounded-full flex items-center justify-center text-slate-900 shadow-2xl">
+                      <div className="bg-white p-4 h-16 w-16 rounded-full flex items-center justify-center text-slate-900">
                         <ExternalLink size={24} />
                       </div>
                     </div>
@@ -253,13 +253,13 @@ const AdminProfile = () => {
               </div>
             )}
 
-            {activeTab === "project" && (
-              <div className="bg-white dark:bg-[#1E293B] p-8 sm:p-10 rounded-2xl shadow-2xl dark:shadow-none shadow-slate-200/50 border border-slate-200 dark:border-white/5">
+            {activeTab === "project"&& (
+              <div className="bg-white dark:bg-[#1E293B] p-8 sm:p-10 rounded-2xl border border-slate-200 dark:border-white/5">
                 <div className="flex items-center gap-3 mb-8 border-b border-slate-100 dark:border-white/5 pb-5">
                   <div className="h-10 w-10 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-[0.75rem] flex items-center justify-center">
                     <Calendar size={20} />
                   </div>
-                  <h2 className="font-bold uppercase tracking-[0.2em] text-[11px] text-slate-400">
+                  <h2 className="font-bold uppercase tracking-wide text-xs text-slate-400">
                     Operational Logs
                   </h2>
                 </div>
@@ -269,14 +269,14 @@ const AdminProfile = () => {
                       <div className="h-10 w-10 bg-white dark:bg-white/10 shadow-sm rounded-[0.75rem] flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:rotate-12 transition-transform">
                         <Sparkles size={18} />
                       </div>
-                      <span className="bg-emerald-500/10 text-emerald-500 group-hover:bg-emerald-500 group-hover:text-white px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                      <span className="bg-emerald-500/10 text-emerald-500 group-hover:bg-emerald-500 group-hover:text-white px-2.5 py-0.5 rounded-full text-xs font-bold">
                         Active
                       </span>
                     </div>
                     <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight group-hover:text-white mb-1 leading-none">
                       Portfolio Synthesis
                     </h4>
-                    <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 group-hover:text-slate-200">
+                    <p className="text-xs font-bold text-slate-400 dark:text-slate-500 group-hover:text-slate-200">
                       Central command interface for professional assets.
                     </p>
                   </div>
@@ -285,14 +285,14 @@ const AdminProfile = () => {
                       <div className="h-10 w-10 bg-white dark:bg-white/10 shadow-sm rounded-[0.75rem] flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:rotate-12 transition-transform">
                         <Layout size={18} />
                       </div>
-                      <span className="bg-slate-500/10 text-slate-500 group-hover:bg-white/20 group-hover:text-white px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                      <span className="bg-slate-500/10 text-slate-500 group-hover:bg-white/20 group-hover:text-white px-2.5 py-0.5 rounded-full text-xs font-bold">
                         Standby
                       </span>
                     </div>
                     <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight group-hover:text-white mb-1 leading-none">
                       E-Commerce Core
                     </h4>
-                    <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 group-hover:text-slate-200">
+                    <p className="text-xs font-bold text-slate-400 dark:text-slate-500 group-hover:text-slate-200">
                       Operational node for digital asset distribution.
                     </p>
                   </div>

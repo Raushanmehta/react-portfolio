@@ -135,11 +135,34 @@ const Abouts = () => {
             animate={{ scale: 1 }}
             transition={{ delay: 0.5, duration: 0.6, ease: "easeOut" }}
           >
-            <img
-              src="./assets/circular-text.png"
-              alt=""
-              className="animate-spin [animation-duration:5s]"
-            />
+            <svg
+              viewBox="0 0 120 120"
+              className="w-full h-full animate-spin [animation-duration:5s]"
+              role="img"
+              aria-label="Full Stack Engineer"
+            >
+              <defs>
+                <path
+                  id="full-stack-engineer-arc"
+                  d="M 60,102 A 42,42 0 1,1 60,18 A 42,42 0 1,1 60,102"
+                />
+              </defs>
+              <text
+                fill="#404040"
+                fontSize="13.2"
+                fontWeight="400"
+                letterSpacing="1.6"
+                style={{ fontFamily: "'Ovo', Georgia, serif" }}
+              >
+                <textPath
+                  href="#full-stack-engineer-arc"
+                  startOffset="50%"
+                  textAnchor="middle"
+                >
+                  FULL STACK ENGINEER
+                </textPath>
+              </text>
+            </svg>
             <img
               src="./assets/dev-icon.png"
               alt=""
@@ -214,20 +237,31 @@ const Abouts = () => {
             variants={container}
             className="grid grid-cols-4 sm:grid-cols-8 gap-4"
           >
-            {application.map((el) => (
-              <motion.li
-                key={el._id}
-                variants={card}
-                whileHover={{ y: -4, scale: 1.05 }}
-                className="flex items-center justify-center w-12 sm:w-14 aspect-square border border-gray-300 dark:border-white/30 rounded-lg cursor-pointer"
-              >
-                <img
-                  src={el.svg?.url || ""}
-                  alt={el.title || "Skill"}
-                  className="w-5 sm:w-7"
-                />
-              </motion.li>
-            ))}
+            {application.map((el) => {
+              const toolName = el.name || el.title || "Tool";
+              return (
+                <motion.li
+                  key={el._id}
+                  variants={card}
+                  whileHover={{ y: -4, scale: 1.05 }}
+                  tabIndex={0}
+                  aria-label={toolName}
+                  className="group relative flex items-center justify-center w-12 sm:w-14 aspect-square border border-gray-300 dark:border-white/30 rounded-lg cursor-pointer hover:z-20 focus-visible:z-20 outline-none"
+                >
+                  {/* Floating label matching Footer social icons */}
+                  <span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-gray-900 dark:bg-white px-2 py-0.5 text-[11px] font-medium text-white dark:text-gray-900 opacity-0 translate-y-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 shadow-sm z-20">
+                    {toolName}
+                  </span>
+                  <img
+                    src={el.svg?.url || ""}
+                    alt={toolName}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-5 sm:w-7"
+                  />
+                </motion.li>
+              );
+            })}
           </motion.ul>
         </motion.div>
       </div>

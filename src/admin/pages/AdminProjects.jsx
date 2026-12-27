@@ -45,6 +45,40 @@ const EMPTY_FORM = {
   challenges: "",
 };
 
+const isValidHttpUrl = (raw) => {
+  try {
+    const parsed = new URL(raw.trim());
+    return (
+      (parsed.protocol === "http:"|| parsed.protocol === "https:") &&
+      parsed.hostname.includes(".")
+    );
+  } catch {
+    return false;
+  }
+};
+
+const isValidGithubUrl = (raw) => {
+  try {
+    const parsed = new URL(raw.trim());
+    const host = parsed.hostname.toLowerCase();
+    return (
+      (parsed.protocol === "http:"|| parsed.protocol === "https:") &&
+      (host === "github.com"|| host === "www.github.com") &&
+      parsed.pathname.length > 1
+    );
+  } catch {
+    return false;
+  }
+};
+
+const toDateInputValue = (value) => {
+  if (!value) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return parsed.toISOString().slice(0, 10);
+};
+
 const AdminProjects = () => {
   const initialProjects = getCachedData(PROJECTS_ENDPOINT)?.data?.projects;
   const [projects, setProjects] = useState(() => reverseCopy(initialProjects));
@@ -54,6 +88,7 @@ const AdminProjects = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [errors, setErrors] = useState({});
   const [bannerFile, setBannerFile] = useState(null);
   const [bannerPreview, setBannerPreview] = useState("");
   const [saving, setSaving] = useState(false);
@@ -90,6 +125,7 @@ const AdminProjects = () => {
   const openAdd = () => {
     setEditing(null);
     setForm(EMPTY_FORM);
+    setErrors({});
     setBannerFile(null);
     setBannerPreview("");
     setModalOpen(true);
@@ -98,19 +134,74 @@ const AdminProjects = () => {
   const openEdit = (project) => {
     setEditing(project);
     setForm({
-      title: project.title || "",
-      date: project.date || "",
-      stack: project.stack || "",
-      technologies: project.technologies || "",
-      gitRepoLink: project.gitRepoLink || "",
-      projectLink: project.projectLink || "",
+      title: project.title ||"",
+      date: toDateInputValue(project.date),
+      stack: project.stack ||"",
+      technologies: project.technologies ||"",
+      gitRepoLink: project.gitRepoLink ||"",
+      projectLink: project.projectLink ||"",
       deployed: isProjectDeployed(project.deployed),
-      description: project.description || "",
-      challenges: project.challenges || "",
+      description: project.description ||"",
+      challenges: project.challenges ||"",
     });
+    setErrors({});
     setBannerFile(null);
-    setBannerPreview(project.projectBanner?.url || "");
+    setBannerPreview(project.projectBanner?.url ||"");
     setModalOpen(true);
+  };
+
+  const updateField = (key, value) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    if (errors[key]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+    }
+  };
+
+  const validateForm = () => {
+    const nextErrors = {};
+
+    if (!editing && !bannerFile) {
+      nextErrors.banner = "Project banner image is required";
+    }
+    if (!form.title.trim()) {
+      nextErrors.title = "Project title is required";
+    }
+    if (!form.date.trim()) {
+      nextErrors.date = "Please select a valid project date";
+    } else if (Number.isNaN(Date.parse(form.date))) {
+      nextErrors.date = "Invalid date format";
+    }
+    if (!form.stack.trim()) {
+      nextErrors.stack = "Stack is required";
+    }
+    if (!form.gitRepoLink.trim()) {
+      nextErrors.gitRepoLink = "GitHub URL is required";
+    } else if (!isValidGithubUrl(form.gitRepoLink)) {
+      nextErrors.gitRepoLink =
+        "Enter a valid GitHub link (e.g. https://github.com/username/repo)";
+    }
+    if (!form.projectLink.trim()) {
+      nextErrors.projectLink = "Live project URL is required";
+    } else if (!isValidHttpUrl(form.projectLink)) {
+      nextErrors.projectLink =
+        "Enter a valid URL starting with https:// or http://";
+    }
+    if (!form.technologies.trim()) {
+      nextErrors.technologies = "Technologies are required";
+    }
+    if (!form.description.trim()) {
+      nextErrors.description = "Description is required";
+    }
+    if (!form.challenges.trim()) {
+      nextErrors.challenges = "Challenges & objectives are required";
+    }
+
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
   };
 
   const handleFileChange = (e) => {
@@ -122,14 +213,17 @@ const AdminProjects = () => {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    if (!editing && !bannerFile) {
-      toast.error("Project banner image is required");
+    if (!validateForm()) {
+      toast.error("Please fix the highlighted fields");
       return;
     }
 
     const fd = new FormData();
     Object.entries(form).forEach(([key, val]) => {
-      fd.append(key, key === "deployed" ? String(Boolean(val)) : val);
+      fd.append(
+        key,
+        key === "deployed" ? String(Boolean(val)) : String(val).trim()
+      );
     });
     if (bannerFile) fd.append("projectBanner", bannerFile);
 
@@ -150,7 +244,7 @@ const AdminProjects = () => {
       }
       setModalOpen(false);
     } catch (err) {
-      toast.error(getErrorMessage(err, "Failed to save project"));
+      toast.error(getErrorMessage(err,"Failed to save project"));
     } finally {
       setSaving(false);
     }
@@ -165,7 +259,7 @@ const AdminProjects = () => {
       toast.success("Project deleted!");
       setDeleteTarget(null);
     } catch (err) {
-      toast.error(getErrorMessage(err, "Failed to delete project"));
+      toast.error(getErrorMessage(err,"Failed to delete project"));
     } finally {
       setDeleting(false);
     }
@@ -212,16 +306,16 @@ const AdminProjects = () => {
           return (
             <div
               key={project._id}
-              className={`${ADMIN_CARD_CLS} overflow-hidden flex flex-col hover:shadow-lg transition`}
+              className={`${ADMIN_CARD_CLS} overflow-hidden flex flex-col hover: transition`}
             >
               <div className="relative h-44 bg-slate-100 dark:bg-slate-800">
                 <img
-                  src={project.projectBanner?.url || "/favicon-icon.svg"}
+                  src={project.projectBanner?.url ||"/favicon-icon.svg"}
                   alt={project.title}
                   className="h-full w-full object-cover"
                 />
                 <span
-                  className={`absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold backdrop-blur-md ${
+                  className={`absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold backdrop-blur-md ${
                     isLive
                       ? "bg-emerald-500/90 text-white"
                       : "bg-slate-900/70 text-slate-200"
@@ -307,12 +401,18 @@ const AdminProjects = () => {
         subtitle="Changes automatically invalidate the portfolio cache."
         onClose={() => !saving && setModalOpen(false)}
       >
-        <form onSubmit={handleSave} className="space-y-4">
+        <form onSubmit={handleSave} noValidate className="space-y-4">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              Project Banner {!editing && "*"}
+              Project Banner {!editing &&"*"}
             </label>
-            <label className="flex items-center gap-4 p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 cursor-pointer hover:border-blue-500 transition">
+            <label
+              className={`flex items-center gap-4 p-3 rounded-xl border border-dashed cursor-pointer hover:border-blue-500 transition ${
+                errors.banner
+                  ? "border-red-500"
+                  : "border-slate-300 dark:border-slate-700"
+              }`}
+            >
               {bannerPreview ? (
                 <img
                   src={bannerPreview}
@@ -333,10 +433,22 @@ const AdminProjects = () => {
               <input
                 type="file"
                 accept="image/*"
-                onChange={handleFileChange}
+                onChange={(e) => {
+                  handleFileChange(e);
+                  if (errors.banner) {
+                    setErrors((prev) => {
+                      const next = { ...prev };
+                      delete next.banner;
+                      return next;
+                    });
+                  }
+                }}
                 className="hidden"
               />
             </label>
+            {errors.banner && (
+              <p className="text-xs text-red-500">{errors.banner}</p>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -345,19 +457,25 @@ const AdminProjects = () => {
               <input
                 required
                 value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className={ADMIN_INPUT_CLS}
+                onChange={(e) => updateField("title", e.target.value)}
+                className={`${ADMIN_INPUT_CLS} ${errors.title ?"border-red-500 focus:ring-red-500/30":""}`}
               />
+              {errors.title && (
+                <p className="text-xs text-red-500">{errors.title}</p>
+              )}
             </div>
             <div className="space-y-1">
               <label className="text-xs font-semibold">Date *</label>
               <input
+                type="date"
                 required
-                placeholder="e.g. Jan 2026"
                 value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
-                className={ADMIN_INPUT_CLS}
+                onChange={(e) => updateField("date", e.target.value)}
+                className={`${ADMIN_INPUT_CLS} ${errors.date ?"border-red-500 focus:ring-red-500/30":""}`}
               />
+              {errors.date && (
+                <p className="text-xs text-red-500">{errors.date}</p>
+              )}
             </div>
             <div className="space-y-1">
               <label className="text-xs font-semibold">Stack *</label>
@@ -365,16 +483,19 @@ const AdminProjects = () => {
                 required
                 placeholder="e.g. MERN, Full Stack"
                 value={form.stack}
-                onChange={(e) => setForm({ ...form, stack: e.target.value })}
-                className={ADMIN_INPUT_CLS}
+                onChange={(e) => updateField("stack", e.target.value)}
+                className={`${ADMIN_INPUT_CLS} ${errors.stack ?"border-red-500 focus:ring-red-500/30":""}`}
               />
+              {errors.stack && (
+                <p className="text-xs text-red-500">{errors.stack}</p>
+              )}
             </div>
             <div className="space-y-1">
               <label className="text-xs font-semibold">Deployed</label>
               <select
                 value={String(form.deployed)}
                 onChange={(e) =>
-                  setForm({ ...form, deployed: e.target.value === "true" })
+                  updateField("deployed", e.target.value === "true")
                 }
                 className={ADMIN_INPUT_CLS}
               >
@@ -385,24 +506,30 @@ const AdminProjects = () => {
             <div className="space-y-1">
               <label className="text-xs font-semibold">GitHub URL *</label>
               <input
+                type="url"
                 required
+                placeholder="https://github.com/username/repo"
                 value={form.gitRepoLink}
-                onChange={(e) =>
-                  setForm({ ...form, gitRepoLink: e.target.value })
-                }
-                className={ADMIN_INPUT_CLS}
+                onChange={(e) => updateField("gitRepoLink", e.target.value)}
+                className={`${ADMIN_INPUT_CLS} ${errors.gitRepoLink ?"border-red-500 focus:ring-red-500/30":""}`}
               />
+              {errors.gitRepoLink && (
+                <p className="text-xs text-red-500">{errors.gitRepoLink}</p>
+              )}
             </div>
             <div className="space-y-1">
               <label className="text-xs font-semibold">Live Project URL *</label>
               <input
+                type="url"
                 required
+                placeholder="https://your-project.vercel.app"
                 value={form.projectLink}
-                onChange={(e) =>
-                  setForm({ ...form, projectLink: e.target.value })
-                }
-                className={ADMIN_INPUT_CLS}
+                onChange={(e) => updateField("projectLink", e.target.value)}
+                className={`${ADMIN_INPUT_CLS} ${errors.projectLink ?"border-red-500 focus:ring-red-500/30":""}`}
               />
+              {errors.projectLink && (
+                <p className="text-xs text-red-500">{errors.projectLink}</p>
+              )}
             </div>
           </div>
 
@@ -412,11 +539,12 @@ const AdminProjects = () => {
               required
               placeholder="React, Node.js, MongoDB, Tailwind CSS..."
               value={form.technologies}
-              onChange={(e) =>
-                setForm({ ...form, technologies: e.target.value })
-              }
-              className={ADMIN_INPUT_CLS}
+              onChange={(e) => updateField("technologies", e.target.value)}
+              className={`${ADMIN_INPUT_CLS} ${errors.technologies ?"border-red-500 focus:ring-red-500/30":""}`}
             />
+            {errors.technologies && (
+              <p className="text-xs text-red-500">{errors.technologies}</p>
+            )}
           </div>
 
           <div className="space-y-1">
@@ -425,11 +553,12 @@ const AdminProjects = () => {
               required
               rows={3}
               value={form.description}
-              onChange={(e) =>
-                setForm({ ...form, description: e.target.value })
-              }
-              className={ADMIN_TEXTAREA_CLS}
+              onChange={(e) => updateField("description", e.target.value)}
+              className={`${ADMIN_TEXTAREA_CLS} ${errors.description ?"border-red-500 focus:ring-red-500/30":""}`}
             />
+            {errors.description && (
+              <p className="text-xs text-red-500">{errors.description}</p>
+            )}
           </div>
 
           <div className="space-y-1">
@@ -440,11 +569,12 @@ const AdminProjects = () => {
               required
               rows={3}
               value={form.challenges}
-              onChange={(e) =>
-                setForm({ ...form, challenges: e.target.value })
-              }
-              className={ADMIN_TEXTAREA_CLS}
+              onChange={(e) => updateField("challenges", e.target.value)}
+              className={`${ADMIN_TEXTAREA_CLS} ${errors.challenges ?"border-red-500 focus:ring-red-500/30":""}`}
             />
+            {errors.challenges && (
+              <p className="text-xs text-red-500">{errors.challenges}</p>
+            )}
           </div>
 
           <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-white/10">
@@ -471,7 +601,7 @@ const AdminProjects = () => {
       <ConfirmDeleteModal
         open={Boolean(deleteTarget)}
         title="Delete Project"
-        description={`Are you sure you want to delete "${deleteTarget?.title}"?`}
+        description={`Are you sure you want to delete"${deleteTarget?.title}"?`}
         loading={deleting}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}

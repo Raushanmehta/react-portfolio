@@ -48,18 +48,18 @@ const AdminSettings = () => {
   useEffect(() => {
     if (!user) return;
     setForm({
-      fullName: user.fullName || "",
-      email: user.email || "",
-      phone: user.phone || "",
-      aboutMe: user.aboutMe || "",
-      portfolioURL: user.portfolioURL || "",
-      githubURL: user.githubURL || "",
-      linkedInURL: user.linkedInURL || "",
-      leetcodeURL: user.leetcodeURL || "",
-      facebookURL: user.facebookURL || "",
-      instagramURL: user.instagramURL || "",
+      fullName: user.fullName ||"",
+      email: user.email ||"",
+      phone: user.phone ||"",
+      aboutMe: user.aboutMe ||"",
+      portfolioURL: user.portfolioURL ||"",
+      githubURL: user.githubURL ||"",
+      linkedInURL: user.linkedInURL ||"",
+      leetcodeURL: user.leetcodeURL ||"",
+      facebookURL: user.facebookURL ||"",
+      instagramURL: user.instagramURL ||"",
     });
-    setAvatarPreview(user.avatar?.url || "");
+    setAvatarPreview(user.avatar?.url ||"");
   }, [user]);
 
   const handleProfileSave = async (e) => {
@@ -77,7 +77,7 @@ const AdminSettings = () => {
       setResumeFile(null);
       toast.success("Profile updated & portfolio cache refreshed!");
     } catch (err) {
-      toast.error(err?.response?.data?.message || "Failed to update profile");
+      toast.error(err?.response?.data?.message ||"Failed to update profile");
     } finally {
       setSavingProfile(false);
     }
@@ -93,14 +93,14 @@ const AdminSettings = () => {
     setSavingPw(true);
     try {
       const res = await adminUpdatePasswordAPI(pwForm);
-      toast.success(res?.data?.message || "Password updated!");
+      toast.success(res?.data?.message ||"Password updated!");
       setPwForm({
         currentPassword: "",
         newPassword: "",
         confirmNewPassword: "",
       });
     } catch (err) {
-      toast.error(err?.response?.data?.message || "Failed to update password");
+      toast.error(err?.response?.data?.message ||"Failed to update password");
     } finally {
       setSavingPw(false);
     }
@@ -118,7 +118,7 @@ const AdminSettings = () => {
       <div className="inline-flex rounded-xl bg-white dark:bg-[#1E293B] p-1 ring-1 ring-slate-200/70 dark:ring-white/5">
         <button
           type="button"
-          onClick={() => setSearchParams({ tab: "profile" })}
+          onClick={() => setSearchParams({ tab: "profile"})}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition ${
             tab === "profile"
               ? "bg-blue-600 text-white"
@@ -129,7 +129,7 @@ const AdminSettings = () => {
         </button>
         <button
           type="button"
-          onClick={() => setSearchParams({ tab: "security" })}
+          onClick={() => setSearchParams({ tab: "security"})}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition ${
             tab === "security"
               ? "bg-blue-600 text-white"
@@ -147,7 +147,7 @@ const AdminSettings = () => {
         >
           <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b border-slate-100 dark:border-white/5">
             <img
-              src={avatarPreview || "/favicon-icon.svg"}
+              src={avatarPreview ||"/favicon-icon.svg"}
               alt="Avatar"
               className="h-20 w-20 rounded-2xl object-cover bg-slate-100 dark:bg-slate-800 ring-2 ring-blue-500/20"
             />
@@ -194,15 +194,15 @@ const AdminSettings = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
-              ["fullName", "Full Name"],
-              ["email", "Email"],
-              ["phone", "Phone"],
-              ["portfolioURL", "Portfolio URL"],
-              ["githubURL", "GitHub URL"],
-              ["linkedInURL", "LinkedIn URL"],
-              ["leetcodeURL", "LeetCode URL"],
-              ["facebookURL", "Facebook URL"],
-              ["instagramURL", "Instagram URL"],
+              ["fullName","Full Name"],
+              ["email","Email"],
+              ["phone","Phone"],
+              ["portfolioURL","Portfolio URL"],
+              ["githubURL","GitHub URL"],
+              ["linkedInURL","LinkedIn URL"],
+              ["leetcodeURL","LeetCode URL"],
+              ["facebookURL","Facebook URL"],
+              ["instagramURL","Instagram URL"],
             ].map(([key, label]) => (
               <div key={key} className="space-y-1">
                 <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -233,7 +233,7 @@ const AdminSettings = () => {
             <button
               type="submit"
               disabled={savingProfile}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-lg shadow-blue-600/20 disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold disabled:opacity-60"
             >
               {savingProfile && <Loader2 size={15} className="animate-spin" />}
               Save Profile Changes

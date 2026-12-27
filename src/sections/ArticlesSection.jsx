@@ -63,19 +63,19 @@ const ArticlesSection = () => {
   }
 
   return (
-    <section className="pb-24 overflow-hidden">
-      <h2 className="text-center text-3xl font-Ove px-4">
+    <section className="w-full px-[6%] md:px-[12%] pb-24 overflow-hidden">
+      <h2 className="text-center text-3xl font-Ove">
         My Articles Post
       </h2>
 
-      <p className="text-center max-w-2xl mx-auto mt-5 mb-12 font-Ove px-4">
+      <p className="text-center max-w-2xl mx-auto mt-5 mb-12 font-Ove">
         Here are some of my articles that I have written.
       </p>
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12">
+      <div className="w-full -mx-2 sm:-mx-3">
         <Slider key={`articles-slider-${visibleCount}`} {...settings}>
           {allArticles.map((article) => (
-            <div key={article._id} className={isSingle ? "px-1" : "px-3"}>
+            <div key={article._id} className={isSingle ? "px-1" : "px-2 sm:px-3"}>
               <ArticlesSectionCard
                 article={article}
                 onClick={() => navigate(`/article/${article.slug}`)}

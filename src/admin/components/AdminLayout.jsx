@@ -30,18 +30,18 @@ const MENU_GROUPS = [
   {
     group: "Operations",
     items: [
-      { label: "Dashboard", icon: LayoutDashboard, path: "/admin" },
-      { label: "Projects", icon: CalendarSearch, path: "/admin/projects" },
-      { label: "Article Post", icon: PenIcon, path: "/admin/articles" },
-      { label: "Messages", icon: Mail, path: "/admin/messages" },
+      { label: "Dashboard", icon: LayoutDashboard, path: "/admin"},
+      { label: "Projects", icon: CalendarSearch, path: "/admin/projects"},
+      { label: "Article Post", icon: PenIcon, path: "/admin/articles"},
+      { label: "Messages", icon: Mail, path: "/admin/messages"},
     ],
   },
   {
     group: "Intel Assets",
     items: [
-      { label: "Skill", icon: CircleCheckBig, path: "/admin/skills" },
-      { label: "Timeline", icon: History, path: "/admin/timeline" },
-      { label: "Application", icon: AppWindowMac, path: "/admin/applications" },
+      { label: "Skill", icon: CircleCheckBig, path: "/admin/skills"},
+      { label: "Timeline", icon: History, path: "/admin/timeline"},
+      { label: "Application", icon: AppWindowMac, path: "/admin/applications"},
     ],
   },
   {
@@ -51,9 +51,9 @@ const MENU_GROUPS = [
         label: "Setting",
         icon: ShieldCheck,
         links: [
-          { name: "Profile", path: "/admin/settings/profile" },
-          { name: "Profile Update", path: "/admin/settings/profile/update" },
-          { name: "Password Update", path: "/admin/settings/password/update" },
+          { name: "Profile", path: "/admin/settings/profile"},
+          { name: "Profile Update", path: "/admin/settings/profile/update"},
+          { name: "Password Update", path: "/admin/settings/password/update"},
         ],
       },
     ],
@@ -76,12 +76,12 @@ const AdminLayout = () => {
   const [openGroups, setOpenGroups] = useState({ Setting: true });
   const [unreadCount, setUnreadCount] = useState(0);
   const [theme, setTheme] = useState(
-    () => localStorage.getItem("admin-theme") || "light"
+    () => localStorage.getItem("admin-theme") ||"light"
   );
 
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.remove("dark", "light");
+    root.classList.remove("dark","light");
     root.classList.add(theme);
   }, [theme]);
 
@@ -93,7 +93,7 @@ const AdminLayout = () => {
         localStorage.getItem("vite-ui-theme") ||
         "dark";
       const root = document.documentElement;
-      root.classList.remove("dark", "light");
+      root.classList.remove("dark","light");
       root.classList.add(publicTheme === "light" ? "light" : "dark");
     };
   }, []);
@@ -149,17 +149,17 @@ const AdminLayout = () => {
   const isActive = (path) => {
     const [base, query] = path.split("?");
     if (query) {
-      return location.pathname === base && location.search === `?${query}`;
+      return location.pathname === base && location.search ===`?${query}`;
     }
     if (base === "/admin") {
-      return location.pathname === "/admin" || location.pathname === "/admin/";
+      return location.pathname === "/admin"|| location.pathname === "/admin/";
     }
     return location.pathname.startsWith(base);
   };
 
   const breadcrumbs = (() => {
     const parts = location.pathname.split("/").filter(Boolean);
-    if (parts.length <= 1) return ["Admin", "Dashboard"];
+    if (parts.length <= 1) return ["Admin","Dashboard"];
     return parts.map((p) => p.charAt(0).toUpperCase() + p.slice(1));
   })();
 
@@ -174,7 +174,7 @@ const AdminLayout = () => {
           <span className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-none">
             SDE
           </span>
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tracking-widest uppercase mt-0.5">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-normal uppercase mt-0.5">
             Admin
           </span>
         </Link>
@@ -212,7 +212,7 @@ const AdminLayout = () => {
                       <span
                         className={`h-8 w-8 rounded-sm flex items-center justify-center transition-all ${
                           active
-                            ? "bg-blue-600 text-white shadow-lg"
+                            ? "bg-blue-600 text-white"
                             : "bg-slate-50 dark:bg-white/5 text-slate-400 dark:text-slate-500 group-hover:text-blue-500"
                         }`}
                       >
@@ -227,8 +227,8 @@ const AdminLayout = () => {
                       >
                         {label}
                       </span>
-                      {label === "Messages" && unreadCount > 0 && (
-                        <span className="h-5 min-w-5 px-1.5 bg-blue-600 text-white text-[9px] font-medium rounded-sm flex items-center justify-center">
+                      {label === "Messages"&& unreadCount > 0 && (
+                        <span className="h-5 min-w-5 px-1.5 bg-blue-600 text-white text-xs font-medium rounded-sm flex items-center justify-center">
                           {unreadCount}
                         </span>
                       )}
@@ -251,7 +251,7 @@ const AdminLayout = () => {
                       <span
                         className={`h-8 w-8 rounded-sm flex items-center justify-center transition-all ${
                           groupActive
-                            ? "bg-blue-600 text-white shadow-lg"
+                            ? "bg-blue-600 text-white"
                             : "bg-slate-50 dark:bg-white/5 text-slate-400 dark:text-slate-500 group-hover:text-blue-500"
                         }`}
                       >
@@ -290,7 +290,7 @@ const AdminLayout = () => {
                                 key={link.path}
                                 to={link.path}
                                 tabIndex={isOpen ? 0 : -1}
-                                className={`block px-3 py-2 text-[11px] font-medium tracking-widest transition-all duration-200 rounded-sm ${
+                                className={`block px-3 py-2 text-xs font-medium tracking-normal transition-all duration-200 rounded-sm ${
                                   active
                                     ? "text-blue-600 dark:text-blue-400 bg-blue-600/10 dark:bg-blue-500/10"
                                     : "text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-white/5"
@@ -328,7 +328,7 @@ const AdminLayout = () => {
   );
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-slate-50/50 dark:bg-[#0B1120] text-slate-900 dark:text-white">
+    <div className="admin-dashboard flex h-screen w-full overflow-hidden bg-slate-50/70 dark:bg-[#0B1120] text-slate-900 dark:text-white">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 h-full">
         {SidebarContent}
@@ -341,7 +341,7 @@ const AdminLayout = () => {
             className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
             onClick={() => setSidebarOpen(false)}
           />
-          <aside className="relative z-10 w-64 max-w-[80vw] h-full shadow-2xl">
+          <aside className="relative z-10 w-64 max-w-[80vw] h-full">
             {SidebarContent}
           </aside>
         </div>
@@ -397,17 +397,17 @@ const AdminLayout = () => {
               >
                 <div className="relative">
                   <img
-                    src={user?.avatar?.url || "/favicon-icon.svg"}
-                    alt={user?.fullName || "Admin"}
+                    src={user?.avatar?.url ||"/favicon-icon.svg"}
+                    alt={user?.fullName ||"Admin"}
                     className="h-9 w-9 rounded-xl object-cover ring-2 ring-blue-500/30 bg-slate-200 dark:bg-slate-800"
                   />
                   <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 border-2 border-white dark:border-[#0F172A]" />
                 </div>
                 <div className="hidden md:block text-left">
-                  <p className="text-[11px] font-semibold leading-none text-slate-900 dark:text-white uppercase">
-                    {user?.fullName || "Admin User"}
+                  <p className="text-xs font-semibold leading-none text-slate-900 dark:text-white uppercase">
+                    {user?.fullName ||"Admin User"}
                   </p>
-                  <p className="text-[10px] text-slate-400 mt-1 leading-none">
+                  <p className="text-xs text-slate-400 mt-1 leading-none">
                     Administrator
                   </p>
                 </div>
@@ -419,7 +419,7 @@ const AdminLayout = () => {
                     className="fixed inset-0 z-10"
                     onClick={() => setProfileMenuOpen(false)}
                   />
-                  <div className="absolute right-0 mt-2 w-60 z-20 rounded-sm border border-slate-100 dark:border-white/10 bg-white dark:bg-[#1E293B] shadow-2xl p-2">
+                  <div className="absolute right-0 mt-2 w-60 z-20 rounded-sm border border-slate-100 dark:border-white/10 bg-white dark:bg-[#1E293B] p-2">
                     <Link
                       to="/admin/settings/profile"
                       className="flex items-center gap-3 px-4 py-2.5 rounded-sm text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-blue-600/10 hover:text-blue-600 dark:hover:text-blue-400 transition"

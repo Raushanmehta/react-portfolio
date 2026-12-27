@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Sun, Moon, Menu, X, ArrowRight } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { motion } from "motion/react";
+import AnimatedButton from "@/components/AnimatedButton";
 
 const NAV_ITEMS = [
   { label: "Home", path: "/" },
@@ -95,14 +96,15 @@ const Navbar = () => {
               {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
             </button>
 
-            <Link
-              to="/contact"
-              className="hidden lg:flex items-center gap-2 px-6 py-2 border rounded-full
-              dark:border-pink-500 dark:text-white hover:bg-pink-500
-            dark:hover:bg-pink-500"
-            >
-              Contact <ArrowRight size={16} />
-            </Link>
+            <div className="hidden lg:flex">
+              <AnimatedButton
+                label="Contact"
+                to="/contact"
+                variant="outline"
+                icon={ArrowRight}
+                className="px-5 py-2 text-sm sm:text-sm"
+              />
+            </div>
 
             <button
               onClick={() => setIsMenuOpen(true)}

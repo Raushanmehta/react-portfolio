@@ -68,7 +68,7 @@ const AdminArticles = () => {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return articles.filter((a) => {
-      const matchStatus = statusFilter === "all" || a.status === statusFilter;
+      const matchStatus = statusFilter === "all"|| a.status === statusFilter;
       const matchSearch =
         !q ||
         a.title?.toLowerCase().includes(q) ||
@@ -94,15 +94,15 @@ const AdminArticles = () => {
       const res = await adminGetArticleBySlugAPI(article.slug);
       const full = res?.data?.article || article;
       setForm({
-        title: full.title || "",
-        category: full.category || "",
-        author: full.author || "Raushan Mehta",
-        status: full.status || "draft",
-        tags: Array.isArray(full.tags) ? full.tags.join(", ") : full.tags || "",
-        excerpt: full.excerpt || "",
-        content: full.content || "",
-        metaTitle: full.metaTitle || "",
-        metaDescription: full.metaDescription || "",
+        title: full.title ||"",
+        category: full.category ||"",
+        author: full.author ||"Raushan Mehta",
+        status: full.status ||"draft",
+        tags: Array.isArray(full.tags) ? full.tags.join(",") : full.tags ||"",
+        excerpt: full.excerpt ||"",
+        content: full.content ||"",
+        metaTitle: full.metaTitle ||"",
+        metaDescription: full.metaDescription ||"",
       });
     } catch {
       toast.error("Failed to load article details");
@@ -135,7 +135,7 @@ const AdminArticles = () => {
       }
       setModalOpen(false);
     } catch (err) {
-      toast.error(getErrorMessage(err, "Failed to save article"));
+      toast.error(getErrorMessage(err,"Failed to save article"));
     } finally {
       setSaving(false);
     }
@@ -150,7 +150,7 @@ const AdminArticles = () => {
       toast.success("Article deleted!");
       setDeleteTarget(null);
     } catch (err) {
-      toast.error(getErrorMessage(err, "Failed to delete article"));
+      toast.error(getErrorMessage(err,"Failed to delete article"));
     } finally {
       setDeleting(false);
     }
@@ -192,7 +192,7 @@ const AdminArticles = () => {
           />
         </div>
         <div className="inline-flex rounded-xl bg-white dark:bg-[#1E293B] p-1 ring-1 ring-slate-200/70 dark:ring-white/5 w-max">
-          {["all", "published", "draft"].map((st) => (
+          {["all","published","draft"].map((st) => (
             <button
               key={st}
               type="button"
@@ -214,19 +214,19 @@ const AdminArticles = () => {
           <table className="w-full text-left border-collapse">
             <thead className="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-100 dark:border-white/5">
               <tr>
-                <th className="px-6 py-3.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                <th className="px-6 py-3.5 text-xs font-bold uppercase tracking-normal text-slate-400">
                   Article
                 </th>
-                <th className="px-4 py-3.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                <th className="px-4 py-3.5 text-xs font-bold uppercase tracking-normal text-slate-400">
                   Category
                 </th>
-                <th className="px-4 py-3.5 text-[10px] font-bold uppercase tracking-widest text-slate-400 text-center">
+                <th className="px-4 py-3.5 text-xs font-bold uppercase tracking-normal text-slate-400 text-center">
                   Status
                 </th>
-                <th className="px-4 py-3.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                <th className="px-4 py-3.5 text-xs font-bold uppercase tracking-normal text-slate-400">
                   Date
                 </th>
-                <th className="px-6 py-3.5 text-[10px] font-bold uppercase tracking-widest text-slate-400 text-right">
+                <th className="px-6 py-3.5 text-xs font-bold uppercase tracking-normal text-slate-400 text-right">
                   Actions
                 </th>
               </tr>
@@ -238,7 +238,7 @@ const AdminArticles = () => {
                     <div className="flex items-center gap-3">
                       <img
                         src={
-                          article.featuredImages?.[0]?.url || "/favicon-icon.svg"
+                          article.featuredImages?.[0]?.url ||"/favicon-icon.svg"
                         }
                         alt={article.title}
                         className="h-11 w-14 rounded-lg object-cover bg-slate-100 dark:bg-slate-800 shrink-0"
@@ -248,7 +248,7 @@ const AdminArticles = () => {
                           {article.title}
                         </p>
                         <p className="text-xs text-slate-400">
-                          By {article.author || "Admin"}
+                          By {article.author ||"Admin"}
                         </p>
                       </div>
                     </div>
@@ -258,7 +258,7 @@ const AdminArticles = () => {
                   </td>
                   <td className="px-4 py-4 text-center">
                     <span
-                      className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${
+                      className={`inline-block px-2.5 py-1 rounded-full text-xs font-bold uppercase ${
                         article.status === "published"
                           ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                           : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
@@ -476,7 +476,7 @@ const AdminArticles = () => {
       <ConfirmDeleteModal
         open={Boolean(deleteTarget)}
         title="Delete Article"
-        description={`Are you sure you want to delete "${deleteTarget?.title}"?`}
+        description={`Are you sure you want to delete"${deleteTarget?.title}"?`}
         loading={deleting}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}

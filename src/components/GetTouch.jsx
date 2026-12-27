@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import AnimatedButton from "@/components/AnimatedButton";
 
 const GetTouch = () => {
   return (
@@ -18,14 +19,23 @@ const GetTouch = () => {
           Ready to transform your business with our cutting-edge and digital solutions?
            
         </p>
-        <div className="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
-          <Link to={"/contact"} className="border font-Ove px-6 py-2 rounded-full transition w-full sm:w-auto hover:bg-gradient-to-r from-[#b820e6] to-[#da7d20] ">
-            Get in Touch
-          </Link>
-          <Link to={"/project"} className=" px-6 py-2 rounded-full border
-           w-full sm:w-auto hover:bg-gradient-to-r from-[#b820e6] to-[#da7d20]">
-            View Works
-          </Link>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <AnimatedButton
+            label="Get in Touch"
+            to="/contact"
+            variant="outline"
+            icon={ArrowRight}
+            linkClassName="w-full sm:w-auto"
+            className="w-full sm:w-auto font-Ove px-6 py-2.5 text-sm sm:text-[15px]"
+          />
+          <AnimatedButton
+            label="View Works"
+            to="/project"
+            variant="outline"
+            icon={ArrowUpRight}
+            linkClassName="w-full sm:w-auto"
+            className="w-full sm:w-auto font-Ove px-6 py-2.5 text-sm sm:text-[15px]"
+          />
         </div>
       </div>
     </div>

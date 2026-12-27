@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import ProjectCard from "./ProjectCard";
 import ProjectFilter from "./ProjectFilter";
@@ -45,6 +45,23 @@ const Project = () => {
   const [visibleProjects, setVisibleProjects] = useState(6);
   const [selectedStack, setSelectedStack] = useState("All");
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  useEffect(() => {
+    const trimmed = search.trim();
+    if (!trimmed) {
+      setDebouncedSearch("");
+      setVisibleProjects(6);
+      return undefined;
+    }
+
+    const timer = setTimeout(() => {
+      setDebouncedSearch(trimmed.toLowerCase());
+      setVisibleProjects(6);
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [search]);
 
   const { data: projects, loading } = useCachedQuery({
     endpoint: PROJECTS_ENDPOINT,
@@ -53,25 +70,25 @@ const Project = () => {
     fallback: [],
   });
 
-
-
   const filteredProjects = useMemo(() => {
     return projects.filter((project) => {
       const matchesStack =
         selectedStack === "All" ||
         project.stack?.includes(selectedStack);
 
+      if (!debouncedSearch) return matchesStack;
+
       const techString = Array.isArray(project.technologies)
         ? project.technologies.join(" ").toLowerCase()
         : project.technologies?.toLowerCase() || "";
 
       const matchesSearch =
-        project.title?.toLowerCase().includes(search.toLowerCase()) ||
-        techString.includes(search.toLowerCase());
+        project.title?.toLowerCase().includes(debouncedSearch) ||
+        techString.includes(debouncedSearch);
 
       return matchesStack && matchesSearch;
     });
-  }, [projects, selectedStack, search]);
+  }, [projects, selectedStack, debouncedSearch]);
 
   if (loading) {
     return (

@@ -65,7 +65,7 @@ const AdminApplications = () => {
       toast.success("Application added!");
       setModalOpen(false);
     } catch (err) {
-      toast.error(getErrorMessage(err, "Failed to add application"));
+      toast.error(getErrorMessage(err,"Failed to add application"));
     } finally {
       setSaving(false);
     }
@@ -80,7 +80,7 @@ const AdminApplications = () => {
       toast.success("Application deleted!");
       setDeleteTarget(null);
     } catch (err) {
-      toast.error(getErrorMessage(err, "Failed to delete application"));
+      toast.error(getErrorMessage(err,"Failed to delete application"));
     } finally {
       setDeleting(false);
     }
@@ -114,7 +114,7 @@ const AdminApplications = () => {
         {applications.map((app) => (
           <div
             key={app._id}
-            className={`group relative ${ADMIN_CARD_CLS} p-5 flex flex-col items-center gap-3 hover:shadow-md transition`}
+            className={`group relative ${ADMIN_CARD_CLS} p-5 flex flex-col items-center gap-3 hover: transition`}
           >
             <button
               type="button"
@@ -211,7 +211,7 @@ const AdminApplications = () => {
       <ConfirmDeleteModal
         open={Boolean(deleteTarget)}
         title="Delete Application"
-        description={`Are you sure you want to remove "${deleteTarget?.name}"?`}
+        description={`Are you sure you want to remove"${deleteTarget?.name}"?`}
         loading={deleting}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}

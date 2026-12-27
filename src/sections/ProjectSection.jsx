@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { getAllProjects, PROJECTS_ENDPOINT } from "@/api/project.api";
 import { useCachedQuery } from "@/hooks/useCachedQuery";
 import Loader from "@/components/loader/Loader";
+import ProjectCard from "@/pages/project/ProjectCard";
 
 const ProjectSection = () => {
   const { data: projects, loading, error } = useCachedQuery({
@@ -46,40 +47,9 @@ const ProjectSection = () => {
         Welcome to my work section! Here are a few of the projects I&apos;ve worked on.
       </p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 my-10 gap-6 dark:text-black">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 my-10 gap-6 dark:text-black">
         {projects.slice(0, 4).map((item) => (
-          <div
-            key={item._id}
-            className="aspect-square border bg-no-repeat bg-cover bg-center rounded-lg relative cursor-pointer group"
-            style={{
-              backgroundImage: `url(${
-                item?.projectBanner?.url ||
-                "https://via.placeholder.com/400"
-              })`,
-            }}
-          >
-            <Link
-              to={`/project/${item._id}`}
-              className="bg-white w-10/12 rounded-md absolute bottom-5 left-1/2 -translate-x-1/2 py-3 px-5 flex items-center justify-between transition-all duration-500 group-hover:bottom-7"
-            >
-              <div>
-                <h2 className="font-semibold">
-                  {item?.title || "Untitled"}
-                </h2>
-                <p className="text-sm text-gray-700">
-                  {item?.stack || "N/A"}
-                </p>
-              </div>
-
-              <div className="border rounded-full border-black w-9 aspect-square flex items-center justify-center shadow-[2px_2px_0_#000] group-hover:bg-pink-500 transition">
-                <img
-                  src="/assets/send-icon.png"
-                  alt="Open"
-                  className="w-5"
-                />
-              </div>
-            </Link>
-          </div>
+          <ProjectCard key={item._id} project={item} />
         ))}
       </div>
 

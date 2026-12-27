@@ -52,9 +52,9 @@ const AdminMessages = () => {
     const q = search.trim().toLowerCase();
     return messages.filter((m) => {
       const matchFilter =
-        filter === "all" ||
-        (filter === "unread" && !m.isRead) ||
-        (filter === "read" && m.isRead);
+        filter === "all"||
+        (filter === "unread"&& !m.isRead) ||
+        (filter === "read"&& m.isRead);
       const matchSearch =
         !q ||
         m.senderName?.toLowerCase().includes(q) ||
@@ -81,7 +81,7 @@ const AdminMessages = () => {
       );
       toast.success("Marked as read");
     } catch (err) {
-      toast.error(getErrorMessage(err, "Failed to mark message as read"));
+      toast.error(getErrorMessage(err,"Failed to mark message as read"));
     }
   };
 
@@ -105,7 +105,7 @@ const AdminMessages = () => {
       toast.success("Message deleted");
       setDeleteTarget(null);
     } catch (err) {
-      toast.error(getErrorMessage(err, "Failed to delete message"));
+      toast.error(getErrorMessage(err,"Failed to delete message"));
     } finally {
       setDeleting(false);
     }
@@ -138,7 +138,7 @@ const AdminMessages = () => {
           />
         </div>
         <div className="inline-flex rounded-xl bg-white dark:bg-[#1E293B] p-1 ring-1 ring-slate-200/70 dark:ring-white/5 w-max">
-          {["all", "unread", "read"].map((tab) => (
+          {["all","unread","read"].map((tab) => (
             <button
               key={tab}
               type="button"
@@ -196,7 +196,7 @@ const AdminMessages = () => {
                   <p className="text-xs font-medium text-slate-600 dark:text-slate-300 truncate">
                     {msg.subject}
                   </p>
-                  <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                  <p className="text-xs text-slate-400 truncate mt-0.5">
                     {msg.message}
                   </p>
                 </div>
@@ -218,14 +218,14 @@ const AdminMessages = () => {
                 <div className="space-y-1">
                   <h2 className="text-xl font-bold">{selected.subject}</h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    From{" "}
+                    From{""}
                     <span className="font-semibold text-slate-800 dark:text-white">
                       {selected.senderName}
-                    </span>{" "}
+                    </span>{""}
                     &lt;{selected.email}&gt;
                   </p>
                   {selected.createdAt && (
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-xs text-slate-400">
                       {new Date(selected.createdAt).toLocaleString("en-IN")}
                     </p>
                   )}
@@ -243,7 +243,7 @@ const AdminMessages = () => {
                   )}
                   <a
                     href={`mailto:${selected.email}?subject=Re: ${encodeURIComponent(
-                      selected.subject || ""
+                      selected.subject ||""
                     )}`}
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500 hover:text-white transition"
                   >
@@ -275,7 +275,7 @@ const AdminMessages = () => {
       <ConfirmDeleteModal
         open={Boolean(deleteTarget)}
         title="Delete Message"
-        description={`Delete inquiry from "${deleteTarget?.senderName}"?`}
+        description={`Delete inquiry from"${deleteTarget?.senderName}"?`}
         loading={deleting}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}

@@ -142,7 +142,7 @@ const AdminOverview = () => {
       toast.success("Application deleted");
       setDeleteAppTarget(null);
     } catch (err) {
-      toast.error(getErrorMessage(err, "Failed to delete application"));
+      toast.error(getErrorMessage(err,"Failed to delete application"));
     } finally {
       setDeletingApp(false);
     }
@@ -165,11 +165,11 @@ const AdminOverview = () => {
     projects.length > 0 ? Math.round((deployedCount / projects.length) * 100) : 0;
 
   const barItems = [
-    { label: "Projects", count: projects.length, color: "bg-blue-500" },
-    { label: "Skills", count: skills.length, color: "bg-emerald-500" },
-    { label: "Articles", count: articles.length, color: "bg-orange-500" },
-    { label: "Messages", count: messages.length, color: "bg-purple-500" },
-    { label: "Timeline", count: timelines.length, color: "bg-cyan-500" },
+    { label: "Projects", count: projects.length, color: "bg-blue-500"},
+    { label: "Skills", count: skills.length, color: "bg-emerald-500"},
+    { label: "Articles", count: articles.length, color: "bg-orange-500"},
+    { label: "Messages", count: messages.length, color: "bg-purple-500"},
+    { label: "Timeline", count: timelines.length, color: "bg-cyan-500"},
   ];
   const maxBar = Math.max(1, ...barItems.map((b) => b.count));
 
@@ -183,9 +183,9 @@ const AdminOverview = () => {
         <div className="relative z-10 max-w-screen-2xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight">
-              Welcome,{" "}
+              Welcome,{""}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">
-                {user?.fullName?.split(" ")[0] || "Admin"}
+                {user?.fullName?.split("")[0] ||"Admin"}
               </span>
             </h1>
             <p className="text-slate-400 font-medium max-w-lg text-sm">
@@ -194,10 +194,10 @@ const AdminOverview = () => {
           </div>
 
           <Link
-            to={user?.portfolioURL || "/"}
+            to={user?.portfolioURL ||"/"}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center gap-2 h-11 px-6 bg-white hover:bg-slate-100 text-slate-900 font-semibold uppercase tracking-widest text-xs rounded-lg shadow-xl transition hover:scale-[1.03] active:scale-95 w-max"
+            className="inline-flex items-center justify-center gap-2 h-11 px-6 bg-white hover:bg-slate-100 text-slate-900 font-semibold uppercase tracking-normal text-xs rounded-lg transition hover:scale-[1.03] active:scale-95 w-max"
           >
             Live Portfolio <ExternalLink size={15} />
           </Link>
@@ -264,13 +264,13 @@ const AdminOverview = () => {
             return (
               <div
                 key={stat.title}
-                className="bg-white dark:bg-[#1E293B] p-8 rounded-[0.25rem] shadow-2xl shadow-slate-200/50 dark:shadow-none group hover:-translate-y-1 transition-all duration-500 ring-1 ring-slate-100 dark:ring-white/5 relative overflow-hidden"
+                className="bg-white dark:bg-[#1E293B] p-8 rounded-[0.25rem] group hover:-translate-y-1 transition-all duration-500 ring-1 ring-slate-100 dark:ring-white/5 relative overflow-hidden"
               >
                 <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
                   <Icon size={80} className="dark:text-white" />
                 </div>
                 <div className="flex justify-between items-start mb-6">
-                  <p className="font-semibold uppercase tracking-widest text-[10px] text-slate-400">
+                  <p className="font-semibold uppercase tracking-normal text-xs text-slate-400">
                     {stat.title}
                   </p>
                   <div
@@ -302,7 +302,7 @@ const AdminOverview = () => {
         <div className="bg-white dark:bg-[#1E293B] p-8 rounded-[0.25rem] ring-1 ring-slate-100 dark:ring-white/5 transition-all">
           <div className="flex items-center gap-2.5 mb-2">
             <Sparkles className="text-blue-500" size={18} />
-            <h2 className="font-bold uppercase tracking-[0.2em] text-[10px] text-slate-400">
+            <h2 className="font-bold uppercase tracking-wide text-xs text-slate-400">
               Analytical Performance
             </h2>
           </div>
@@ -327,7 +327,7 @@ const AdminOverview = () => {
                   <div className="w-full max-w-[54px] flex-1 flex items-end">
                     <div
                       className={`w-full rounded-t-xl transition-all duration-700 ${bar.color} group-hover:opacity-90`}
-                      style={{ height: `${heightPct}%` }}
+                      style={{ height: `${heightPct}%`}}
                     />
                   </div>
                 </div>
@@ -338,7 +338,7 @@ const AdminOverview = () => {
             {barItems.map((bar) => (
               <p
                 key={bar.label}
-                className="text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate"
+                className="text-center text-xs font-medium text-slate-500 dark:text-slate-400 truncate"
               >
                 {bar.label}
               </p>
@@ -350,7 +350,7 @@ const AdminOverview = () => {
         <div className="bg-white dark:bg-[#1E293B] p-8 rounded-[0.25rem] ring-1 ring-slate-100 dark:ring-white/5 transition-all flex flex-col">
           <div className="flex items-center gap-2.5 mb-2">
             <Sparkles className="text-purple-500" size={18} />
-            <h2 className="font-bold uppercase tracking-[0.2em] text-[10px] text-slate-400">
+            <h2 className="font-bold uppercase tracking-wide text-xs text-slate-400">
               Distribution Logic
             </h2>
           </div>
@@ -385,7 +385,7 @@ const AdminOverview = () => {
                 <span className="text-3xl font-bold text-slate-900 dark:text-white">
                   {projects.length}
                 </span>
-                <span className="text-[11px] text-slate-400">Total Projects</span>
+                <span className="text-xs text-slate-400">Total Projects</span>
               </div>
             </div>
 
@@ -422,13 +422,13 @@ const AdminOverview = () => {
               <h3 className="text-lg font-bold flex items-center gap-2">
                 Showcase <Sparkles size={16} className="text-blue-500" />
               </h3>
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-normal text-slate-400">
                 Active Software Registry
               </p>
             </div>
             <Link
               to="/admin/projects"
-              className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 bg-blue-500/10 px-3.5 py-2 rounded-lg hover:bg-blue-500/20 transition"
+              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-normal text-blue-600 dark:text-blue-400 bg-blue-500/10 px-3.5 py-2 rounded-lg hover:bg-blue-500/20 transition"
             >
               Manage All <ArrowUpRight size={13} />
             </Link>
@@ -437,16 +437,16 @@ const AdminOverview = () => {
             <table className="w-full text-left border-collapse">
               <thead className="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-100 dark:border-white/5">
                 <tr>
-                  <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                  <th className="px-6 py-3 text-xs font-bold uppercase tracking-normal text-slate-400">
                     Core Identity
                   </th>
-                  <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 text-center">
+                  <th className="px-4 py-3 text-xs font-bold uppercase tracking-normal text-slate-400 text-center">
                     Tech Stack
                   </th>
-                  <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 text-center">
+                  <th className="px-4 py-3 text-xs font-bold uppercase tracking-normal text-slate-400 text-center">
                     Deployment
                   </th>
-                  <th className="px-6 py-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 text-right">
+                  <th className="px-6 py-3 text-xs font-bold uppercase tracking-normal text-slate-400 text-right">
                     Link
                   </th>
                 </tr>
@@ -465,7 +465,7 @@ const AdminOverview = () => {
                           <td className="px-6 py-4">
                             <div className="flex items-center gap-3">
                               <img
-                                src={project.projectBanner?.url || "/favicon-icon.svg"}
+                                src={project.projectBanner?.url ||"/favicon-icon.svg"}
                                 alt={project.title}
                                 className="h-11 w-14 rounded-lg object-cover bg-slate-100 dark:bg-slate-800"
                               />
@@ -473,25 +473,25 @@ const AdminOverview = () => {
                                 <p className="text-sm font-semibold line-clamp-1">
                                   {project.title}
                                 </p>
-                                <p className="text-[10px] text-slate-400 uppercase tracking-wider">
-                                  {project.date || "Project"}
+                                <p className="text-xs text-slate-400 uppercase tracking-wider">
+                                  {project.date ||"Project"}
                                 </p>
                               </div>
                             </div>
                           </td>
                           <td className="px-4 py-4 text-center">
-                            <span className="inline-block px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300">
-                              {project.stack || "N/A"}
+                            <span className="inline-block px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300">
+                              {project.stack ||"N/A"}
                             </span>
                           </td>
                           <td className="px-4 py-4 text-center">
                             {isLive ? (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                                 Live
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-white/5 text-slate-500">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-white/5 text-slate-500">
                                 <Terminal size={10} /> Local
                               </span>
                             )}
@@ -537,13 +537,13 @@ const AdminOverview = () => {
                 <h3 className="text-lg font-bold flex items-center gap-2">
                   Technical Matrix <Activity size={16} className="text-blue-500" />
                 </h3>
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                <p className="text-xs font-semibold uppercase tracking-normal text-slate-400">
                   Core Proficiency Feed
                 </p>
               </div>
               <Link
                 to="/admin/skills"
-                className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 bg-blue-500/10 px-3 py-1.5 rounded-lg"
+                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-normal text-blue-600 dark:text-blue-400 bg-blue-500/10 px-3 py-1.5 rounded-lg"
               >
                 Manage <ArrowUpRight size={13} />
               </Link>
@@ -570,21 +570,21 @@ const AdminOverview = () => {
                             {skill.title}
                           </p>
                           <span
-                            className={`inline-block mt-0.5 px-2 py-0.5 rounded text-[10px] font-semibold ${level.className}`}
+                            className={`inline-block mt-0.5 px-2 py-0.5 rounded text-xs font-semibold ${level.className}`}
                           >
                             {level.label}
                           </span>
                         </div>
                       </div>
                       <div className="w-28 shrink-0">
-                        <div className="flex justify-between text-[10px] font-semibold text-slate-500 mb-1">
+                        <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
                           <span>Mastery</span>
                           <span>{skill.proficiency}%</span>
                         </div>
                         <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
                           <div
                             className="h-full bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full"
-                            style={{ width: `${Math.min(100, Number(skill.proficiency) || 0)}%` }}
+                            style={{ width: `${Math.min(100, Number(skill.proficiency) || 0)}%`}}
                           />
                         </div>
                       </div>
@@ -606,13 +606,13 @@ const AdminOverview = () => {
                 <h3 className="text-lg font-bold flex items-center gap-2">
                   Toolbox <Cpu size={16} className="text-blue-500" />
                 </h3>
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                <p className="text-xs font-semibold uppercase tracking-normal text-slate-400">
                   Software Asset Registry
                 </p>
               </div>
               <Link
                 to="/admin/applications"
-                className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 bg-blue-500/10 px-3 py-1.5 rounded-lg"
+                className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-normal text-blue-600 dark:text-blue-400 bg-blue-500/10 px-3 py-1.5 rounded-lg"
               >
                 Manage <ArrowUpRight size={13} />
               </Link>
@@ -660,13 +660,13 @@ const AdminOverview = () => {
               <h3 className="text-lg font-bold flex items-center gap-2">
                 Timeline <Calendar size={16} className="text-blue-500" />
               </h3>
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-normal text-slate-400">
                 Chronological Registry
               </p>
             </div>
             <Link
               to="/admin/timeline"
-              className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 bg-blue-500/10 px-3.5 py-2 rounded-lg"
+              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-normal text-blue-600 dark:text-blue-400 bg-blue-500/10 px-3.5 py-2 rounded-lg"
             >
               Manage All <ArrowUpRight size={13} />
             </Link>
@@ -702,7 +702,7 @@ const AdminOverview = () => {
                         </td>
                         <td className="px-4 py-4 text-center">
                           <span
-                            className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase ${
+                            className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${
                               isEdu
                                 ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                                 : "bg-blue-500/10 text-blue-600 dark:text-blue-400"
@@ -712,7 +712,7 @@ const AdminOverview = () => {
                           </span>
                         </td>
                         <td className="px-6 py-4 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                          {item.timeline?.from} — {item.timeline?.to || "Present"}
+                          {item.timeline?.from} — {item.timeline?.to ||"Present"}
                         </td>
                       </tr>
                     );
@@ -741,13 +741,13 @@ const AdminOverview = () => {
             <img
               src="/favicon-icon.svg"
               alt="Raushan Mehta"
-              className="h-14 w-14 rounded-[1.2rem] object-contain shadow-2xl"
+              className="h-14 w-14 rounded-[1.2rem] object-contain"
             />
             <div className="space-y-1">
               <p className="font-bold tracking-[0.1em] text-sm text-slate-900 dark:text-white">
                 Raushan Mehta Portfolio Protocol
               </p>
-              <p className="text-[10px] text-slate-400 font-medium uppercase tracking-[0.4em]">
+              <p className="text-xs text-slate-400 font-medium uppercase tracking-wide">
                 © 2026 Architectural Division. All Rights Reserved.
               </p>
             </div>
@@ -758,7 +758,7 @@ const AdminOverview = () => {
       <ConfirmDeleteModal
         open={Boolean(deleteAppTarget)}
         title="Delete Application"
-        description={`Are you sure you want to remove "${deleteAppTarget?.name}" from your toolbox?`}
+        description={`Are you sure you want to remove"${deleteAppTarget?.name}"from your toolbox?`}
         loading={deletingApp}
         onCancel={() => setDeleteAppTarget(null)}
         onConfirm={handleDeleteApp}

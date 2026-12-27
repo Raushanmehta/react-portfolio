@@ -85,7 +85,7 @@ const AdminLogin = () => {
     try {
       if (forgotMode) {
         const res = await adminForgotPasswordAPI(email.trim());
-        toast.success(res?.data?.message || "Password reset email sent!");
+        toast.success(res?.data?.message ||"Password reset email sent!");
         setForgotMode(false);
       } else {
         if (!password) {
@@ -110,7 +110,7 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 bg-white text-[#1c1e21]">
+    <div className="admin-dashboard min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 bg-white text-[#1c1e21]">
       {/* LEFT PANEL: Full-bleed image + QR-style card with favicon */}
       <div className="hidden lg:flex relative items-center justify-center overflow-hidden bg-[#1e1a18]">
         <img
@@ -124,11 +124,11 @@ const AdminLogin = () => {
         <div className="absolute inset-0 bg-black/45" />
 
         <div className="relative z-10 flex flex-col items-center text-center px-8">
-          <p className="text-white text-[17px] font-medium tracking-tight mb-5 drop-shadow">
+          <p className="text-white text-[17px] font-medium tracking-tight mb-5">
             Admin Portfolio Portal
           </p>
 
-          <div className="relative bg-white p-4 rounded-2xl shadow-2xl w-[224px] h-[224px] flex items-center justify-center">
+          <div className="relative bg-white p-4 rounded-2xl w-[224px] h-[224px] flex items-center justify-center">
             <svg
               viewBox={`0 0 ${QR_SIZE} ${QR_SIZE}`}
               className="w-full h-full"
@@ -151,7 +151,7 @@ const AdminLogin = () => {
             </svg>
 
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="h-12 w-12 rounded-full bg-white p-1 shadow-md flex items-center justify-center">
+              <div className="h-12 w-12 rounded-full bg-white p-1 flex items-center justify-center">
                 <img
                   src="/favicon-icon.svg"
                   alt="Raushan Mehta"
@@ -161,10 +161,10 @@ const AdminLogin = () => {
             </div>
           </div>
 
-          <p className="text-white/90 text-[13px] max-w-[230px] leading-snug mt-5 drop-shadow">
+          <p className="text-white/90 text-[13px] max-w-[230px] leading-snug mt-5">
             Securely sign in to manage your projects, articles, and portfolio.
           </p>
-          <p className="text-white text-[22px] font-bold tracking-[0.12em] mt-2 drop-shadow-md">
+          <p className="text-white text-[22px] font-bold tracking-[0.12em] mt-2">
             RM-ADM-PORT
           </p>
         </div>

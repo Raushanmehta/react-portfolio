@@ -41,11 +41,11 @@ const AdminResetPassword = () => {
       if (res?.data?.user) {
         setUser(res.data.user);
       }
-      toast.success(res?.data?.message || "Password reset successfully!");
+      toast.success(res?.data?.message ||"Password reset successfully!");
       navigate("/admin", { replace: true });
     } catch (error) {
       toast.error(
-        getErrorMessage(error, "Reset link is invalid or has expired")
+        getErrorMessage(error,"Reset link is invalid or has expired")
       );
     } finally {
       setSubmitting(false);
@@ -53,7 +53,7 @@ const AdminResetPassword = () => {
   };
 
   return (
-    <div className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 bg-white text-[#1c1e21]">
+    <div className="admin-dashboard min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 bg-white text-[#1c1e21]">
       {/* LEFT PANEL */}
       <div className="hidden lg:flex relative items-center justify-center overflow-hidden bg-[#1e1a18]">
         <img
@@ -69,12 +69,12 @@ const AdminResetPassword = () => {
           <img
             src="/favicon-icon.svg"
             alt="Raushan Mehta"
-            className="h-16 w-16 mx-auto mb-4 rounded-full bg-white p-1.5 shadow-2xl"
+            className="h-16 w-16 mx-auto mb-4 rounded-full bg-white p-1.5"
           />
-          <p className="text-white text-xl font-semibold drop-shadow">
+          <p className="text-white text-xl font-semibold">
             Admin Account Recovery
           </p>
-          <p className="text-white/85 text-sm mt-2 max-w-xs mx-auto drop-shadow">
+          <p className="text-white/85 text-sm mt-2 max-w-xs mx-auto">
             Create a strong new password (minimum 8 characters) to regain access.
           </p>
         </div>

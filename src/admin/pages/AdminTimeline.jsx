@@ -79,16 +79,16 @@ const AdminTimeline = () => {
   const openEdit = (item) => {
     setEditing(item);
     setForm({
-      type: item.type || "Experience",
-      title: item.title || "",
-      position: item.position || "",
-      marks: item.marks || "",
-      location: item.location || "",
-      from: item.timeline?.from || "",
-      to: item.timeline?.to || "",
-      technologies: item.technologies || "",
-      responsibilities: item.responsibilities || "",
-      description: item.description || "",
+      type: item.type ||"Experience",
+      title: item.title ||"",
+      position: item.position ||"",
+      marks: item.marks ||"",
+      location: item.location ||"",
+      from: item.timeline?.from ||"",
+      to: item.timeline?.to ||"",
+      technologies: item.technologies ||"",
+      responsibilities: item.responsibilities ||"",
+      description: item.description ||"",
     });
     setModalOpen(true);
   };
@@ -112,7 +112,7 @@ const AdminTimeline = () => {
       }
       setModalOpen(false);
     } catch (err) {
-      toast.error(getErrorMessage(err, "Failed to save timeline"));
+      toast.error(getErrorMessage(err,"Failed to save timeline"));
     } finally {
       setSaving(false);
     }
@@ -127,7 +127,7 @@ const AdminTimeline = () => {
       toast.success("Timeline deleted!");
       setDeleteTarget(null);
     } catch (err) {
-      toast.error(getErrorMessage(err, "Failed to delete timeline"));
+      toast.error(getErrorMessage(err,"Failed to delete timeline"));
     } finally {
       setDeleting(false);
     }
@@ -158,7 +158,7 @@ const AdminTimeline = () => {
       />
 
       <div className="inline-flex rounded-xl bg-white dark:bg-[#1E293B] p-1 ring-1 ring-slate-200/70 dark:ring-white/5">
-        {["all", "experience", "education"].map((tab) => (
+        {["all","experience","education"].map((tab) => (
           <button
             key={tab}
             type="button"
@@ -196,7 +196,7 @@ const AdminTimeline = () => {
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-bold text-base">{item.title}</h3>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase ${
                         isEdu
                           ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                           : "bg-blue-500/10 text-blue-600 dark:text-blue-400"
@@ -207,12 +207,12 @@ const AdminTimeline = () => {
                   </div>
                   <p className="text-sm font-medium text-blue-600 dark:text-blue-400">
                     {item.position}
-                    {item.marks ? ` • ${item.marks}` : ""}
+                    {item.marks ? `• ${item.marks}` : ""}
                   </p>
                   <p className="inline-flex items-center gap-1.5 text-xs text-slate-400">
                     <Calendar size={12} />
-                    {item.timeline?.from} — {item.timeline?.to || "Present"}
-                    {item.location ? ` • ${item.location}` : ""}
+                    {item.timeline?.from} — {item.timeline?.to ||"Present"}
+                    {item.location ? `• ${item.location}` : ""}
                   </p>
                   <p className="text-xs text-slate-600 dark:text-slate-300 pt-1 max-w-3xl leading-relaxed">
                     {item.description}
@@ -380,7 +380,7 @@ const AdminTimeline = () => {
       <ConfirmDeleteModal
         open={Boolean(deleteTarget)}
         title="Delete Milestone"
-        description={`Are you sure you want to delete "${deleteTarget?.title}"?`}
+        description={`Are you sure you want to delete"${deleteTarget?.title}"?`}
         loading={deleting}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
